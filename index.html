@@ -429,21 +429,6 @@ dialog#player.vertical .player-caixa { aspect-ratio: 9 / 16; height: min(78vh, 7
     * { transition: none !important; }
 }
 
-/* ---------- Aniversários e Discord ---------- */
-.campo select { width: 100%; padding: .75em .9em; font: 600 1.05rem/1.4 var(--texto); color: var(--tinta); background: var(--papel); border: 3px solid var(--tinta); border-radius: 14px; }
-.campo select:focus { outline: none; background: #fff; box-shadow: 0 0 0 4px var(--ceu); }
-.aniv-datas { display: grid; grid-template-columns: 1fr 1.6fr; gap: 12px; }
-.aniv-foto-linha { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.aniv-previa { width: 84px; height: 84px; object-fit: cover; background: #fff; border: 4px solid var(--tinta); border-radius: 50%; }
-.aniv-titulo { margin: 44px 0 18px; font: 400 clamp(1.6rem, 4vw, 2.3rem)/1.1 var(--titulo); }
-.aniv-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px; }
-.aniv-card { padding: 16px 12px; text-align: center; background: #fff; border: 4px solid var(--tinta); border-radius: 22px; box-shadow: 6px 6px 0 var(--tinta); }
-.aniv-card img { display: block; width: 92px; height: 92px; margin: 0 auto 10px; object-fit: cover; background: var(--sol); border: 4px solid var(--tinta); border-radius: 50%; }
-.aniv-inicial { display: grid; place-items: center; width: 92px; height: 92px; margin: 0 auto 10px; background: var(--sol); border: 4px solid var(--tinta); border-radius: 50%; font: 400 2.4rem var(--titulo); }
-.aniv-card strong { display: block; font-weight: 800; overflow-wrap: anywhere; }
-.aniv-card span { display: inline-block; margin-top: 6px; padding: .1em .8em; color: #fff; background: var(--rosa); border: 3px solid var(--tinta); border-radius: 999px; font-weight: 800; }
-.discord-lista { margin: 0 0 22px; padding-left: 1.2em; font-weight: 700; }
-.discord-lista li { margin: .4em 0; }
 </style>
 <!-- MANUTENCAO:CSS -->
 <style id="manutencao-css">
@@ -473,7 +458,7 @@ dialog#player.vertical .player-caixa { aspect-ratio: 9 / 16; height: min(78vh, 7
 </div>
 <script>
 (function () {
-    var ligado = false;   /* mude para false para reabrir o site */
+    var ligado = true;   /* mude para false para reabrir o site */
     var el = document.getElementById('manutencao');
     if (!ligado) { el.parentNode.removeChild(el); return; }
     function travar() {
@@ -497,8 +482,6 @@ dialog#player.vertical .player-caixa { aspect-ratio: 9 / 16; height: min(78vh, 7
         <a href="#comunidade">Comunidade</a>
         <a href="#pngs">PNGs</a>
         <a href="#equipe">Quem administra</a>
-        <a href="#aniversarios">Aniversários</a>
-        <a href="#discord" id="menu-discord" hidden>Discord</a>
         <a href="#inscricao" class="menu-cta">Quero entrar</a>
     </nav>
     <div class="topo-conteudo">
@@ -675,70 +658,6 @@ dialog#player.vertical .player-caixa { aspect-ratio: 9 / 16; height: min(78vh, 7
         </div>
         <div class="equipe-grade" id="equipe-grade" hidden></div>
         <p class="vazio" id="vazio-equipe">Carregando a equipe...</p>
-    </div>
-</section>
-
-<section class="secao ceu" id="aniversarios">
-    <div class="miolo duas-colunas">
-        <div class="aniv-texto">
-            <h2 class="adesivo">Aniversários &#127874;</h2>
-            <p class="intro">Quer aparecer no mural de aniversariantes? Conte o dia do seu aniversário e mande a foto do seu canal. No fim de cada mês, mostramos aqui quem faz aniversário no mês seguinte.</p>
-        </div>
-        <div class="folha">
-            <form id="form-aniv" novalidate>
-                <div class="campo">
-                    <label for="aniv-apelido">Seu nome ou apelido</label>
-                    <input id="aniv-apelido" name="apelido" type="text" maxlength="30" autocomplete="off" placeholder="Como você quer aparecer">
-                    <p class="erro" data-erro="apelido"></p>
-                </div>
-                <div class="campo">
-                    <label for="aniv-dia">Dia do seu aniversário</label>
-                    <div class="aniv-datas"><select id="aniv-dia" name="dia"></select><select id="aniv-mes" name="mes" aria-label="Mês"></select></div>
-                    <p class="dica">Não pedimos o ano de nascimento.</p>
-                    <p class="erro" data-erro="data"></p>
-                </div>
-                <div class="campo">
-                    <label for="aniv-foto">Foto do seu canal</label>
-                    <div class="aniv-foto-linha"><img id="aniv-previa" class="aniv-previa" alt="Prévia da foto escolhida" width="84" height="84" hidden><input id="aniv-foto" type="file" accept="image/*"></div>
-                    <p class="dica">Use a imagem do canal (logo ou avatar). Não precisa ser uma foto sua.</p>
-                    <p class="erro" data-erro="foto"></p>
-                </div>
-                <div class="campo ciente">
-                    <label class="marca"><input id="aniv-ciente" type="checkbox" name="ciente" value="1">
-                        <span>Aceito aparecer no mural. Se tenho menos de 18 anos, meu responsável sabe que estou enviando meu aniversário e a foto do meu canal.</span></label>
-                    <p class="erro" data-erro="ciente"></p>
-                </div>
-                <div class="isca" aria-hidden="true"><label>Site <input type="text" name="site" tabindex="-1" autocomplete="off"></label></div>
-                <button type="submit" id="aniv-enviar" class="botao rosa grande">Enviar meu aniversário</button>
-                <p class="erro geral" data-erro="geral" role="alert"></p>
-            </form>
-            <div class="enviado" id="aniv-ok" hidden>
-                <h3>Recebemos!</h3>
-                <p>A equipe confere e, no fim do mês, os aniversariantes do mês seguinte aparecem aqui no site.</p>
-            </div>
-        </div>
-    </div>
-    <div class="miolo" id="aniv-lista-box" hidden>
-        <h3 class="aniv-titulo" id="aniv-titulo"></h3>
-        <div class="aniv-grade" id="aniv-grade"></div>
-    </div>
-</section>
-
-<section class="secao papel" id="discord" hidden>
-    <div class="miolo duas-colunas">
-        <div>
-            <h2 class="adesivo">Entre no nosso Discord</h2>
-            <p class="intro">Converse com outros criadores, tire dúvidas e fique por dentro das novidades do grupo.</p>
-        </div>
-        <div class="folha">
-            <ul class="discord-lista">
-                <li>Converse com outros criadores</li>
-                <li>Tire suas dúvidas sobre vídeos e canal</li>
-                <li>Saiba primeiro das novidades, festas e desafios</li>
-            </ul>
-            <a id="discord-link" class="botao rosa grande" href="#" target="_blank" rel="noopener noreferrer">Entrar no Discord</a>
-            <p class="dica">O Discord exige ter 13 anos ou mais. Se você é menor de idade, peça autorização para um responsável. Nunca compartilhe senhas ou dados pessoais.</p>
-        </div>
     </div>
 </section>
 
@@ -1210,82 +1129,6 @@ dialog#player.vertical .player-caixa { aspect-ratio: 9 / 16; height: min(78vh, 7
             return carregarFesta();
         }).catch(function (e) { er.textContent = e.message; })
           .then(function () { b.disabled = false; b.textContent = rot; });
-    });
-
-    /* ---------- Discord (cole o convite abaixo; sem ele a seção fica escondida) ---------- */
-    var DISCORD_URL = '';   /* ex.: 'https://discord.gg/seuconvite' */
-    (function () {
-        if (!/^https:\/\/(discord\.gg|discord\.com\/invite)\/[A-Za-z0-9_-]{2,40}$/.test(DISCORD_URL)) return;
-        $('#discord-link').href = DISCORD_URL; $('#discord').hidden = false; $('#menu-discord').hidden = false;
-    })();
-
-    /* ---------- Aniversários (a equipe ativa o mês pelo admin) ---------- */
-    var MESES_N = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-    var aform = $('#form-aniv'), afoto = '';
-    (function () {
-        var d = $('#aniv-dia'), m = $('#aniv-mes');
-        d.appendChild(new Option('Dia', ''));
-        for (var i = 1; i <= 31; i++) d.appendChild(new Option(String(i), String(i)));
-        m.appendChild(new Option('Mês', ''));
-        MESES_N.forEach(function (n, k) { m.appendChild(new Option(n.charAt(0).toUpperCase() + n.slice(1), String(k + 1))); });
-    })();
-    function aErro(k, msg) { var p = $('[data-erro=' + k + ']', aform); if (p) p.textContent = msg || ''; }
-    function fotoValida(f) { return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f || ''); }
-    function carregarAniv() {
-        return FC.rpc('publico_aniversarios').then(function (r) {
-            var box = $('#aniv-lista-box'), g = $('#aniv-grade'); g.replaceChildren();
-            if (!r || !r.ativo || !(r.itens || []).length) { box.hidden = true; return; }
-            $('#aniv-titulo').textContent = 'Aniversariantes de ' + MESES_N[r.mes - 1] + ' \uD83C\uDF89';
-            r.itens.forEach(function (x) {
-                var c = criar('div', 'aniv-card');
-                if (fotoValida(x.foto)) { var im = criar('img'); im.src = x.foto; im.alt = 'Foto do canal de ' + x.apelido; im.width = 92; im.height = 92; c.appendChild(im); }
-                else c.appendChild(criar('div', 'aniv-inicial', (x.apelido || '?').charAt(0).toUpperCase()));
-                c.appendChild(criar('strong', null, x.apelido));
-                c.appendChild(criar('span', null, 'Dia ' + x.dia));
-                g.appendChild(c);
-            });
-            box.hidden = false;
-        }).catch(function () {});
-    }
-    carregarAniv();
-    function reduzirFoto(file) {
-        return new Promise(function (ok, no) {
-            var url = URL.createObjectURL(file), im = new Image();
-            im.onload = function () {
-                var s = Math.min(im.width, im.height), c = document.createElement('canvas'), x = c.getContext('2d');
-                c.width = c.height = 256; x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 256);
-                x.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 256, 256);
-                URL.revokeObjectURL(url);
-                var q = 0.82, d = c.toDataURL('image/jpeg', q);
-                while (d.length > 45000 && q > 0.4) { q -= 0.1; d = c.toDataURL('image/jpeg', q); }
-                if (d.length > 45000) no(new Error('grande')); else ok(d);
-            };
-            im.onerror = function () { URL.revokeObjectURL(url); no(new Error('imagem')); };
-            im.src = url;
-        });
-    }
-    $('#aniv-foto').addEventListener('change', function () {
-        var f = this.files && this.files[0], p = $('#aniv-previa'); afoto = ''; p.hidden = true; aErro('foto', '');
-        if (!f) return;
-        if (!/^image\//.test(f.type)) { aErro('foto', 'Escolha uma imagem (JPG ou PNG).'); return; }
-        reduzirFoto(f).then(function (d) { afoto = d; p.src = d; p.hidden = false; })
-            .catch(function () { aErro('foto', 'Não consegui usar essa imagem. Tente outra (JPG ou PNG).'); });
-    });
-    aform.addEventListener('submit', function (ev) {
-        ev.preventDefault();
-        ['apelido', 'data', 'foto', 'ciente', 'geral'].forEach(function (k) { aErro(k, ''); });
-        if (aform.site.value) return;   /* isca contra robôs */
-        var ap = aform.apelido.value.trim().replace(/\s+/g, ' '), dia = parseInt(aform.dia.value, 10), mes = parseInt(aform.mes.value, 10), ruim = false;
-        if (ap.length < 2 || ap.length > 30) { aErro('apelido', 'Escreva seu nome ou apelido (de 2 a 30 letras).'); ruim = true; }
-        if (!dia || !mes || new Date(2024, mes - 1, dia).getMonth() !== mes - 1) { aErro('data', 'Escolha um dia e um mês que existam.'); ruim = true; }
-        if (!afoto) { aErro('foto', 'Escolha a foto do seu canal.'); ruim = true; }
-        if (!aform.ciente.checked) { aErro('ciente', 'Marque a caixinha para enviar.'); ruim = true; }
-        if (ruim) return;
-        var b = $('#aniv-enviar'), rot = b.textContent; b.disabled = true; b.textContent = 'Enviando...';
-        FC.rpc('publico_aniversario_enviar', { p_apelido: ap, p_dia: dia, p_mes: mes, p_foto: afoto }).then(function (r) {
-            if (r && r.ok) { aform.reset(); afoto = ''; $('#aniv-previa').hidden = true; aform.hidden = true; $('#aniv-ok').hidden = false; return; }
-            aErro('geral', (r && r.erro) || 'Algo deu errado. Tente de novo.');
-        }).catch(function (e) { aErro('geral', e.message); }).then(function () { b.disabled = false; b.textContent = rot; });
     });
 
     /* ---------- Área de PNG ---------- */

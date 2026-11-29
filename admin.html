@@ -178,7 +178,6 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
             <button type="button" role="tab" data-aba="equipe">Equipe</button>
             <button type="button" role="tab" data-aba="pngs">PNGs</button>
             <button type="button" role="tab" data-aba="festas">Festas</button>
-            <button type="button" role="tab" data-aba="aniversarios">Aniversários</button>
             <button type="button" role="tab" data-aba="destaque">Destaque da Semana</button>
             <button type="button" role="tab" data-aba="quests" id="aba-quests">Quests</button>
             <button type="button" role="tab" data-aba="chat" id="aba-chat">Chat</button>
@@ -328,28 +327,6 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
                     <tbody id="d-linhas"></tbody>
                 </table>
                 <p class="vazio-tab" id="d-vazio" hidden>Nenhum destaque cadastrado ainda.</p>
-            </div>
-        </section>
-
-        <section id="tab-aniversarios" hidden>
-            <h2>Aniversários</h2>
-            <p>As pessoas enviam o dia do aniversário e a foto do canal pelo site. Aprove os envios e, no fim do mês, ative os aniversariantes do mês seguinte para eles aparecerem no site. Só aparecem os aprovados.</p>
-            <form class="form-caixa" id="form-an" novalidate>
-                <div><label for="an-mes">Mês que aparece no site</label><select id="an-mes"></select></div>
-                <div class="btns"><button type="submit" class="rosa" id="an-ativar">Ativar no site</button><button type="button" id="an-desativar">Tirar do site</button></div>
-            </form>
-            <p class="nota" id="an-msg" role="status"></p>
-            <p id="an-resumo"></p>
-            <div class="btns">
-                <select id="an-filtro" aria-label="Filtrar por situação"><option value="novo">Só pendentes</option><option value="">Todos</option></select>
-                <select id="an-filtro-mes" aria-label="Filtrar por mês"></select>
-            </div>
-            <div class="caixa">
-                <table style="min-width:620px">
-                    <thead><tr><th>Foto</th><th>Nome</th><th>Aniversário</th><th>Decisão</th></tr></thead>
-                    <tbody id="an-linhas"></tbody>
-                </table>
-                <p class="vazio-tab" id="an-vazio" hidden>Nenhum envio aqui.</p>
             </div>
         </section>
 
@@ -678,9 +655,8 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
         if (nome === 'stats') carregarStats();
         if (nome === 'beta') carregarBeta();
         if (nome === 'quests') carregarQuests();
-        if (nome === 'aniversarios') carregarAnivAdmin();
         if (nome === 'comunidade') carregarComunidade();
-        ['inscricoes', 'videos', 'noticias', 'equipe', 'pngs', 'festas', 'destaque', 'aniversarios', 'quests', 'chat', 'feedbacks', 'comunidade', 'stats', 'beta', 'admins', 'conta'].forEach(function (a) {
+        ['inscricoes', 'videos', 'noticias', 'equipe', 'pngs', 'festas', 'destaque', 'quests', 'chat', 'feedbacks', 'comunidade', 'stats', 'beta', 'admins', 'conta'].forEach(function (a) {
             var sec = $('#tab-' + a); if (sec) sec.hidden = a !== nome;
             var bt = $('.abas button[data-aba="' + a + '"]'); if (bt) bt.classList.toggle('ativa', a === nome);
         });
@@ -1028,66 +1004,6 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
             });
             ac.appendChild(rm);
             corpo.appendChild(tr);
-        });
-    }
-
-    /* ---------- Aniversários ---------- */
-    S.aniv = { config: {}, itens: [] };
-    var anMsg = $('#an-msg'), MESN = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-    (function () {
-        var a = $('#an-mes'), b = $('#an-filtro-mes'); b.appendChild(new Option('Todos os meses', ''));
-        MESN.forEach(function (n, k) { var t = n.charAt(0).toUpperCase() + n.slice(1); a.appendChild(new Option(t, String(k + 1))); b.appendChild(new Option(t, String(k + 1))); });
-    })();
-    function carregarAnivAdmin() {
-        return chamar('admin_aniversarios').then(function (r) {
-            S.aniv = r || { config: {}, itens: [] };
-            var c = S.aniv.config || {}, prox = new Date().getMonth() + 2; if (prox > 12) prox = 1;
-            $('#an-mes').value = String(c.mes || prox);   /* sem nada no ar, já sugere o mês seguinte */
-            desenharAniv();
-        }).catch(function (e) { anMsg.textContent = e.message; });
-    }
-    function configAniv(ativo) {
-        var mes = parseInt($('#an-mes').value, 10);
-        chamar('admin_aniversarios_config', { p_ativo: ativo, p_mes: mes }).then(function () {
-            anMsg.textContent = ativo ? 'Aniversariantes de ' + MESN[mes - 1] + ' no ar.' : 'Aniversariantes fora do site.';
-            return carregarAnivAdmin();
-        }).catch(function (e) { anMsg.textContent = e.message; });
-    }
-    $('#form-an').addEventListener('submit', function (ev) { ev.preventDefault(); configAniv(true); });
-    $('#an-desativar').addEventListener('click', function () { configAniv(false); });
-    $('#an-mes').addEventListener('change', desenharAniv);
-    $('#an-filtro').addEventListener('change', desenharAniv);
-    $('#an-filtro-mes').addEventListener('change', desenharAniv);
-    function decidirAniv(a, st) {
-        chamar('admin_aniversario_decidir', { p_id: a.id, p_status: st }).then(carregarAnivAdmin).catch(function (e) { anMsg.textContent = e.message; });
-    }
-    function desenharAniv() {
-        var c = S.aniv.config || {}, mes = parseInt($('#an-mes').value, 10), itens = S.aniv.itens || [];
-        var aprov = itens.filter(function (a) { return a.status === 'aprovado' && a.mes === mes; }).length;
-        $('#an-resumo').textContent = (c.ativo && c.mes ? 'No site agora: aniversariantes de ' + MESN[c.mes - 1] + '. ' : 'Nada de aniversário no site agora. ')
-            + 'Aprovados em ' + MESN[mes - 1] + ': ' + aprov + '.';
-        var corpo = $('#an-linhas'), f = $('#an-filtro').value, fm = parseInt($('#an-filtro-mes').value, 10) || 0;
-        corpo.replaceChildren();
-        var l = itens.filter(function (a) { return (!f || a.status === f) && (!fm || a.mes === fm); });
-        $('#an-vazio').hidden = l.length > 0;
-        l.forEach(function (a) {
-            var tr = document.createElement('tr');
-            function td() { var t = document.createElement('td'); tr.appendChild(t); return t; }
-            var t1 = td();
-            if (/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a.foto || '')) { var im = criar('img'); im.src = a.foto; im.alt = 'Foto do canal de ' + a.apelido; im.width = 56; im.height = 56; im.style.borderRadius = '50%'; im.style.objectFit = 'cover'; t1.appendChild(im); }
-            var t2 = td(); t2.appendChild(criar('strong', null, a.apelido)); t2.appendChild(document.createElement('br')); t2.appendChild(document.createTextNode('Enviado em ' + fmtData(a.criado)));
-            td().textContent = 'Dia ' + a.dia + ' de ' + MESN[a.mes - 1];
-            var t4 = td(); t4.appendChild(criar('div', null, SITQ[a.status] || a.status));
-            var ac = criar('div', 'acoes'); t4.appendChild(ac);
-            var ok = criar('button', 'rosa', 'Aprovar'); ok.type = 'button'; ok.addEventListener('click', function () { decidirAniv(a, 'aprovado'); }); ac.appendChild(ok);
-            var no = criar('button', 'perigo', 'Recusar'); no.type = 'button'; no.addEventListener('click', function () { decidirAniv(a, 'recusado'); }); ac.appendChild(no);
-            var rm = criar('button', 'perigo', S.apagando === 'a' + a.id ? 'Confirmar?' : 'Apagar'); rm.type = 'button';
-            rm.addEventListener('click', function () {
-                if (S.apagando !== 'a' + a.id) { S.apagando = 'a' + a.id; desenharAniv(); return; }
-                S.apagando = null;
-                chamar('admin_aniversario_apagar', { p_id: a.id }).then(function () { anMsg.textContent = 'Envio apagado.'; return carregarAnivAdmin(); }).catch(function (e) { anMsg.textContent = e.message; });
-            });
-            ac.appendChild(rm); corpo.appendChild(tr);
         });
     }
 
