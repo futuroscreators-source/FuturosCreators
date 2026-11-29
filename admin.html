@@ -180,6 +180,7 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
             <button type="button" role="tab" data-aba="festas">Festas</button>
             <button type="button" role="tab" data-aba="destaque">Destaque da Semana</button>
             <button type="button" role="tab" data-aba="quests" id="aba-quests">Quests</button>
+            <button type="button" role="tab" data-aba="central" id="aba-central">Central</button>
             <button type="button" role="tab" data-aba="chat" id="aba-chat">Chat</button>
             <button type="button" role="tab" data-aba="feedbacks" id="aba-feedbacks">Feedbacks</button>
             <button type="button" role="tab" data-aba="comunidade" id="aba-comunidade">Comunidade</button>
@@ -385,6 +386,27 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
                     <tbody id="rk-linhas"></tbody>
                 </table>
                 <p class="vazio-tab" id="rk-vazio" hidden>Ninguém pontuou ainda.</p>
+            </div>
+        </section>
+
+        <section id="tab-central" hidden>
+            <h2>Central do Criador</h2>
+            <p>Cadastre as ideias de memes, sons, formatos e novidades do jogo que aparecem na aba "Ideias da equipe" da <strong>/central</strong>. Escreva só a ideia em texto e, se quiser, um link de referência. Não suba imagens de terceiros.</p>
+            <form class="form-caixa" id="form-ce" novalidate>
+                <div><label for="ce-titulo">Título da ideia</label><input id="ce-titulo" type="text" maxlength="80" autocomplete="off"></div>
+                <div><label for="ce-tipo">Tipo</label><select id="ce-tipo"><option value="meme">Meme</option><option value="som">Som</option><option value="formato">Formato</option><option value="jogo">Novidade do PK XD</option><option value="dica">Dica</option></select></div>
+                <div><label for="ce-link">Link de referência <small>opcional, começa com https://</small></label><input id="ce-link" type="text" maxlength="300" autocomplete="off"></div>
+                <div><label for="ce-ativo">Situação</label><select id="ce-ativo"><option value="1">Aparece no site</option><option value="0">Escondida</option></select></div>
+                <div class="inteira"><label for="ce-desc">Como fazer <small>até 300 letras</small></label><input id="ce-desc" type="text" maxlength="300" autocomplete="off"></div>
+                <div class="btns"><button type="submit" class="rosa" id="ce-salvar">Salvar ideia</button><button type="button" id="ce-cancelar" hidden>Cancelar edição</button></div>
+            </form>
+            <p class="nota" id="ce-msg" role="status"></p>
+            <div class="caixa">
+                <table style="min-width:620px">
+                    <thead><tr><th>Ideia</th><th>Tipo</th><th>Situação</th><th>Ações</th></tr></thead>
+                    <tbody id="ce-linhas"></tbody>
+                </table>
+                <p class="vazio-tab" id="ce-vazio" hidden>Nenhuma ideia ainda.</p>
             </div>
         </section>
 
@@ -655,8 +677,9 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
         if (nome === 'stats') carregarStats();
         if (nome === 'beta') carregarBeta();
         if (nome === 'quests') carregarQuests();
+        if (nome === 'central') carregarCentral();
         if (nome === 'comunidade') carregarComunidade();
-        ['inscricoes', 'videos', 'noticias', 'equipe', 'pngs', 'festas', 'destaque', 'quests', 'chat', 'feedbacks', 'comunidade', 'stats', 'beta', 'admins', 'conta'].forEach(function (a) {
+        ['inscricoes', 'videos', 'noticias', 'equipe', 'pngs', 'festas', 'destaque', 'quests', 'central', 'chat', 'feedbacks', 'comunidade', 'stats', 'beta', 'admins', 'conta'].forEach(function (a) {
             var sec = $('#tab-' + a); if (sec) sec.hidden = a !== nome;
             var bt = $('.abas button[data-aba="' + a + '"]'); if (bt) bt.classList.toggle('ativa', a === nome);
         });
@@ -1116,6 +1139,56 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
             var tr = document.createElement('tr');
             [String(i + 1), x.apelido, String(x.pontos), String(x.envios)].forEach(function (v) { var t = document.createElement('td'); t.textContent = v; tr.appendChild(t); });
             corpo.appendChild(tr);
+        });
+    }
+
+    /* ---------- Central do Criador (ideias da equipe) ---------- */
+    S.central = []; S.editCentral = null;
+    var TIPOC = { meme: 'Meme', som: 'Som', formato: 'Formato', jogo: 'Novidade do PK XD', dica: 'Dica' }, ceMsg = $('#ce-msg');
+    function carregarCentral() {
+        chamar('admin_central_ideias_listar').then(function (l) { S.central = l || []; desenharCentral(); }).catch(function (e) { ceMsg.textContent = e.message; });
+    }
+    function limparCentral() { S.editCentral = null; $('#form-ce').reset(); $('#ce-salvar').textContent = 'Salvar ideia'; $('#ce-cancelar').hidden = true; }
+    $('#ce-cancelar').addEventListener('click', function () { limparCentral(); ceMsg.textContent = ''; });
+    $('#form-ce').addEventListener('submit', function (ev) {
+        ev.preventDefault(); ceMsg.textContent = '';
+        var t = $('#ce-titulo').value.trim(), lk = $('#ce-link').value.trim();
+        if (t.length < 3) { ceMsg.textContent = 'Escreva o título da ideia.'; return; }
+        if (lk && !/^https:\/\/\S{4,}$/i.test(lk)) { ceMsg.textContent = 'O link precisa começar com https://'; return; }
+        var b = $('#ce-salvar'), editando = !!S.editCentral; b.disabled = true;
+        chamar('admin_central_ideia_salvar', { p_id: S.editCentral, p_titulo: t, p_descricao: $('#ce-desc').value.trim(), p_tipo: $('#ce-tipo').value, p_link: lk, p_ativo: $('#ce-ativo').value === '1' })
+            .then(function () { limparCentral(); ceMsg.textContent = editando ? 'Ideia atualizada.' : 'Ideia salva.'; carregarCentral(); })
+            .catch(function (e) { ceMsg.textContent = e.message; })
+            .then(function () { b.disabled = false; });
+    });
+    function desenharCentral() {
+        var corpo = $('#ce-linhas'); corpo.replaceChildren(); $('#ce-vazio').hidden = S.central.length > 0;
+        S.central.forEach(function (i) {
+            var tr = document.createElement('tr');
+            function td() { var t = document.createElement('td'); tr.appendChild(t); return t; }
+            var t1 = td(); t1.appendChild(criar('strong', null, i.titulo)); if (i.descricao) { t1.appendChild(document.createElement('br')); t1.appendChild(document.createTextNode(i.descricao)); }
+            td().textContent = TIPOC[i.tipo] || i.tipo;
+            td().textContent = i.ativo ? 'No site' : 'Escondida';
+            var ac = criar('div', 'acoes'); td().appendChild(ac);
+            var ed = criar('button', null, 'Editar'); ed.type = 'button';
+            ed.addEventListener('click', function () {
+                S.editCentral = i.id; $('#ce-titulo').value = i.titulo; $('#ce-tipo').value = i.tipo; $('#ce-link').value = i.link || ''; $('#ce-desc').value = i.descricao || '';
+                $('#ce-ativo').value = i.ativo ? '1' : '0'; $('#ce-salvar').textContent = 'Salvar alterações'; $('#ce-cancelar').hidden = false;
+                ceMsg.textContent = 'Editando "' + i.titulo + '".'; $('#form-ce').scrollIntoView({ block: 'start' });
+            });
+            ac.appendChild(ed);
+            var tg = criar('button', null, i.ativo ? 'Esconder' : 'Mostrar'); tg.type = 'button';
+            tg.addEventListener('click', function () {
+                chamar('admin_central_ideia_salvar', { p_id: i.id, p_titulo: i.titulo, p_descricao: i.descricao || '', p_tipo: i.tipo, p_link: i.link || '', p_ativo: !i.ativo }).then(carregarCentral).catch(function (e) { ceMsg.textContent = e.message; });
+            });
+            ac.appendChild(tg);
+            var rm = criar('button', 'perigo', S.apagando === 'c' + i.id ? 'Confirmar?' : 'Apagar'); rm.type = 'button';
+            rm.addEventListener('click', function () {
+                if (S.apagando !== 'c' + i.id) { S.apagando = 'c' + i.id; desenharCentral(); return; }
+                S.apagando = null;
+                chamar('admin_central_ideia_apagar', { p_id: i.id }).then(function () { ceMsg.textContent = 'Ideia apagada.'; carregarCentral(); }).catch(function (e) { ceMsg.textContent = e.message; });
+            });
+            ac.appendChild(rm); corpo.appendChild(tr);
         });
     }
 
