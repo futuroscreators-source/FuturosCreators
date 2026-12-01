@@ -28,7 +28,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+html { scroll-behavior: smooth; scroll-padding-top: 16px; 
+    -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
     margin: 0;
     font: 500 1.0625rem/1.55 var(--texto);
@@ -423,6 +424,39 @@ dialog#player.vertical .player-caixa { aspect-ratio: 9 / 16; height: min(78vh, 7
     .festa .folha { box-shadow: 7px 7px 0 var(--tinta); }
 }
 
+/* ---------- Celular pequeno: tudo um pouco menor (tablet e computador não mudam) ---------- */
+@media (max-width: 600px) {
+    html { font-size: clamp(13.5px, 3.8vw, 15px); }
+    body { font-size: 1rem; line-height: 1.5; }
+    .botao { border-width: 3px; box-shadow: 0 4px 0 var(--tinta); }
+    .menu a { border-width: 2px; box-shadow: 0 3px 0 var(--tinta); }
+    .tv { border-width: 4px; border-radius: 20px; box-shadow: 7px 7px 0 var(--uva); }
+    .topo { padding: 14px 14px 36px; }
+    .menu { gap: 8px; }
+    .menu a { font-size: .92rem; padding: .35em .85em; }
+    .topo-conteudo { gap: 24px; }
+    .logo-grande { width: min(290px, 84%); margin: 0 0 -6%; }
+    .topo-texto p { margin: 10px 0 18px; font-size: 1.05rem; }
+    .botao.grande { font-size: 1.2rem; padding: .7em 1em; }
+    .secao { padding: 40px 16px; }
+    .adesivo { font-size: clamp(1.9rem, 9vw, 2.4rem); -webkit-text-stroke-width: 5px; text-shadow: 3px 4px 0 var(--tinta); }
+    .intro { font-size: 1rem; }
+    .logo-secao { width: min(250px, 70vw); }
+    .folha, .edicao { padding: 18px 16px; box-shadow: 5px 5px 0 var(--uva); }
+    .festa .folha { box-shadow: 5px 5px 0 var(--tinta); }
+    .campo label, .campo legend { font-size: 1rem; }
+    .fita { --altura: 230px; gap: 14px; }
+    .equipe-grade { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+    .png-grade { gap: 12px; }
+    .chip span, .chip-png { padding: .4em .9em; font-size: .95rem; }
+    .destaque-cartao { padding: 18px; }
+    .destaque-foto { width: 120px; height: 120px; }
+    .rk-item { gap: 10px; padding: 10px 12px; border-width: 3px; }
+    .rk-foto { width: 46px; height: 46px; }
+    .rk-pos { width: 1.8em; font-size: 1.35rem; }
+    .rk-media { font-size: 1.2rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .raios { animation: none; }
@@ -445,6 +479,34 @@ dialog#player.vertical .player-caixa { aspect-ratio: 9 / 16; height: min(78vh, 7
 @media (prefers-reduced-motion: reduce) { #manutencao .manu-img { animation: none; } }
 </style>
 <!-- /MANUTENCAO:CSS -->
+<style id="natal-css">
+/* ===== Especial de Natal: ligado quando NATAL = true (veja o script logo abaixo) ===== */
+html.natal { --rosa: #E02F40; --uva: #0F3D2E; }
+html.natal .topo { background: #C8202F; }
+html.natal .raios { background: repeating-conic-gradient(#D92B3D 0 6deg, #C8202F 6deg 12deg); }
+html.natal .topo-texto p { color: #fff; text-shadow: 0 2px 0 rgba(23,16,31,.35); }
+html.natal .topo-texto .natal-selo { display: inline-block; margin: 0 0 6px; padding: .25em .9em; font: 400 1.1rem/1.2 var(--titulo); color: #C8202F; background: #fff; text-shadow: none; border: 4px solid var(--tinta); border-radius: 999px; box-shadow: 0 4px 0 var(--tinta); transform: rotate(-2deg); }
+html.natal .menu a:hover { background: #ffe9e9; }
+html.natal .menu .menu-cta { background: #0F7A43; }
+html.natal .topo .botao.rosa { background: #0F7A43; }
+html.natal .menu .menu-cta:hover { background: #0b6136; }
+html.natal .topo::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30px; pointer-events: none;
+    background: linear-gradient(#fff, #fff) 0 100% / 100% 10px no-repeat, radial-gradient(circle at 50% 100%, #fff 0 17px, transparent 18px) 0 100% / 38px 28px repeat-x; }
+/* neve caindo (só enfeite: não atrapalha cliques) */
+html.natal body::before { content: ""; position: fixed; inset: 0; z-index: 30; pointer-events: none; opacity: .9;
+    background-image: radial-gradient(2.5px 2.5px at 30px 40px, #fff 98%, transparent), radial-gradient(2px 2px at 110px 120px, #fff 98%, transparent),
+        radial-gradient(3px 3px at 180px 70px, #fff 98%, transparent), radial-gradient(2px 2px at 70px 190px, #fff 98%, transparent),
+        radial-gradient(3.5px 3.5px at 150px 230px, #fff 98%, transparent);
+    background-size: 230px 260px; animation: natal-neve 14s linear infinite; }
+@keyframes natal-neve { to { background-position: 40px 260px; } }
+@media (max-width: 600px) { html.natal .topo-texto .natal-selo { font-size: 1rem; } html.natal .topo::after { height: 24px; background-size: 100% 8px, 30px 22px; } }
+@media (prefers-reduced-motion: reduce) { html.natal body::before { animation: none; } }
+</style>
+<script>
+/* NATAL = true liga o tema de Natal; false volta o site ao normal. */
+var NATAL = true;
+if (NATAL) document.documentElement.classList.add('natal');
+</script>
 </head>
 <body>
 <!-- MANUTENCAO:INICIO (para reabrir o site: mude "ligado" para false, ou apague do MANUTENCAO:INICIO até MANUTENCAO:FIM e o bloco MANUTENCAO:CSS) -->
@@ -458,7 +520,7 @@ dialog#player.vertical .player-caixa { aspect-ratio: 9 / 16; height: min(78vh, 7
 </div>
 <script>
 (function () {
-    var ligado = true;   /* mude para false para reabrir o site */
+    var ligado = false;   /* true = site em manutenção; false = site aberto (normal) */
     var el = document.getElementById('manutencao');
     if (!ligado) { el.parentNode.removeChild(el); return; }
     function travar() {
@@ -1268,5 +1330,20 @@ dialog#player.vertical .player-caixa { aspect-ratio: 9 / 16; height: min(78vh, 7
 })();
 
 </script>
+<script>
+/* Especial de Natal: troca a capa do topo e põe o selo (só roda se NATAL = true, lá no <head>) */
+(function () {
+    if (!window.NATAL) return;
+    var tv = document.querySelector('.tv');
+    if (tv) {
+        var im = tv.querySelector('img');
+        if (im) { im.src = 'capa-natal.jpg'; im.alt = 'Futuros Creators: especial de Natal'; im.width = 1672; im.height = 941; }
+        tv.setAttribute('href', '#inscricao'); tv.setAttribute('aria-label', 'Quero entrar no Futuros Creators');
+    }
+    var t = document.querySelector('.topo-texto'), logo = t && t.querySelector('.logo-grande');
+    if (t && logo) { var s = document.createElement('p'); s.className = 'natal-selo'; s.textContent = 'Especial de Natal'; t.insertBefore(s, logo); }
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', '#C8202F');
+})();
+</script>
 </body>
-                        </html>
+</html>
