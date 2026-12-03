@@ -509,12 +509,14 @@ if (NATAL) document.documentElement.classList.add('natal');
 </script>
 <style id="gelo-css">
 /* ===== Natal: quebre o gelo e liberte a CreatorGirl ===== */
+.natal-gelo { padding: 44px 20px; }
+.gelo-grade { align-items: center; }
 .gelo-lado { display: grid; place-items: center; }
-.gelo-palco { position: relative; display: block; width: min(320px, 78vw); aspect-ratio: 360 / 600; padding: 0; border: 0; background: none; color: inherit;
+.gelo-palco { position: relative; display: block; width: min(340px, 80vw); aspect-ratio: 360 / 520; padding: 0; border: 0; background: none; color: inherit;
     cursor: pointer; overflow: visible; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .gelo-palco:focus-visible { outline: 4px solid var(--tinta); outline-offset: 10px; border-radius: 24px; }
 .gelo-palco.livre { cursor: default; }
-.gelo-menina { position: absolute; left: 50%; bottom: 5%; width: 66%; height: auto; transform: translateX(-50%); pointer-events: none;
+.gelo-menina { position: absolute; left: 50%; bottom: 9%; height: 82%; width: auto; transform: translateX(-50%); pointer-events: none;
     filter: saturate(.85) brightness(1.04); transition: filter .5s; }
 .livre .gelo-menina { filter: none; animation: gelo-pula .5s ease-out 3, gelo-danca 1.1s ease-in-out 1.5s infinite alternate; }
 @keyframes gelo-pula { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-34px) rotate(-3deg) scale(1.06); } }
@@ -532,7 +534,8 @@ if (NATAL) document.documentElement.classList.add('natal');
 .gelo-status { margin: 14px 0 0; font-weight: 800; font-size: 1.15rem; }
 .gelo-botoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 .gelo-botoes .botao.pequeno { margin-top: 6px; cursor: pointer; }
-@media (max-width: 860px) { .gelo-texto { text-align: center; } .gelo-botoes { justify-content: center; } }
+@media (max-width: 860px) { .gelo-grade { gap: 18px; } .gelo-texto { text-align: center; } .gelo-botoes { justify-content: center; } }
+@media (max-width: 600px) { .natal-gelo { padding: 28px 16px; } .gelo-palco { width: min(300px, 78vw); } .gelo-status { font-size: 1.05rem; } }
 @media (prefers-reduced-motion: reduce) { .treme, .livre .gelo-menina { animation: none; } .gelo-fala { animation-duration: .01s; } }
 </style>
 </head>
@@ -604,7 +607,7 @@ if (NATAL) document.documentElement.classList.add('natal');
         <div class="gelo-lado">
             <button type="button" class="gelo-palco" id="gelo-palco" aria-label="Quebrar o gelo para libertar a CreatorGirl">
                 <picture><source srcset="creatorgirl.webp" type="image/webp"><img class="gelo-menina" src="creatorgirl.png" alt="CreatorGirl" width="720" height="1358" loading="lazy"></picture>
-                <svg class="gelo-svg" viewBox="0 0 360 600" aria-hidden="true"></svg>
+                <svg class="gelo-svg" viewBox="0 0 360 520" aria-hidden="true"></svg>
                 <span class="gelo-fx" aria-hidden="true"></span>
             </button>
         </div>
@@ -1409,10 +1412,10 @@ if (NATAL) document.documentElement.classList.add('natal');
         menina = palco.querySelector('.gelo-menina'), status = document.getElementById('gelo-status'),
         botSom = document.getElementById('gelo-som'), botNovo = document.getElementById('gelo-de-novo');
     var reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var P = [[40,70],[110,20],[180,45],[250,10],[320,55],[345,140],[330,260],[350,380],[320,520],[250,575],[170,555],[90,580],[35,500],[20,380],[40,260],[25,150]], C = [180, 300];
-    var RACH = ['M180 300 L140 250 L150 190 L110 130 L120 80', 'M180 300 L230 240 L215 180 L260 120 L250 60', 'M180 300 L120 330 L90 290 L50 300',
-        'M180 300 L245 335 L290 310 L335 330', 'M180 300 L160 370 L120 410 L130 480 L100 540', 'M180 300 L205 380 L250 420 L235 490 L260 550',
-        'M165 180 L200 150 L180 100 L195 50', 'M215 180 L180 215 L130 205', 'M120 330 L105 380 L60 400', 'M245 335 L270 390 L320 410'];
+    var P = [[40,61],[110,17],[180,39],[250,9],[320,48],[345,121],[330,225],[350,329],[320,451],[250,498],[170,481],[90,503],[35,433],[20,329],[40,225],[25,130]], C = [180, 260];
+    var RACH = ['M180 260 L140 217 L150 165 L110 113 L120 69', 'M180 260 L230 208 L215 156 L260 104 L250 52', 'M180 260 L120 286 L90 251 L50 260',
+        'M180 260 L245 290 L290 269 L335 286', 'M180 260 L160 321 L120 355 L130 416 L100 468', 'M180 260 L205 329 L250 364 L235 425 L260 477',
+        'M165 156 L200 130 L180 87 L195 43', 'M215 156 L180 186 L130 178', 'M120 286 L105 329 L60 347', 'M245 290 L270 338 L320 355'];
     var clipe = new Audio('its-time.mp3'), musica = new Audio('natal-musica.mp3'), parar = null;
     clipe.preload = 'auto'; musica.preload = 'none';
     var total, batidas, quebrado, mudo = false;
@@ -1421,7 +1424,7 @@ if (NATAL) document.documentElement.classList.add('natal');
     function montar() {
         var h = '<defs><linearGradient id="geloG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3fcff" stop-opacity=".62"/><stop offset=".5" stop-color="#bfeaff" stop-opacity=".42"/><stop offset="1" stop-color="#8fd0f5" stop-opacity=".55"/></linearGradient></defs>';
         h += '<g class="g-bloco"><polygon points="' + P.map(function (p) { return p.join(','); }).join(' ') + '" fill="url(#geloG)" stroke="#17101F" stroke-width="5" stroke-linejoin="round"/>';
-        h += '<polygon points="40,70 110,20 180,45 150,130" fill="#fff" opacity=".35"/><polygon points="250,10 320,55 330,140 270,90" fill="#fff" opacity=".3"/><polygon points="90,580 35,500 70,470 120,540" fill="#fff" opacity=".25"/>';
+        h += '<polygon points="40,61 110,17 180,39 150,113" fill="#fff" opacity=".35"/><polygon points="250,9 320,48 330,121 270,78" fill="#fff" opacity=".3"/><polygon points="90,503 35,433 70,407 120,468" fill="#fff" opacity=".25"/>';
         h += '<g fill="none" stroke="#0f3b66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".8">' + RACH.map(function (d) { return '<path d="' + d + '" style="display:none"/>'; }).join('') + '</g></g><g class="g-cacos"></g>';
         svg.innerHTML = h;
     }
