@@ -507,6 +507,34 @@ html.natal body::before { content: ""; position: fixed; inset: 0; z-index: 30; p
 var NATAL = true;
 if (NATAL) document.documentElement.classList.add('natal');
 </script>
+<style id="gelo-css">
+/* ===== Natal: quebre o gelo e liberte a CreatorGirl ===== */
+.gelo-lado { display: grid; place-items: center; }
+.gelo-palco { position: relative; display: block; width: min(320px, 78vw); aspect-ratio: 360 / 600; padding: 0; border: 0; background: none; color: inherit;
+    cursor: pointer; overflow: visible; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.gelo-palco:focus-visible { outline: 4px solid var(--tinta); outline-offset: 10px; border-radius: 24px; }
+.gelo-palco.livre { cursor: default; }
+.gelo-menina { position: absolute; left: 50%; bottom: 5%; width: 66%; height: auto; transform: translateX(-50%); pointer-events: none;
+    filter: saturate(.85) brightness(1.04); transition: filter .5s; }
+.livre .gelo-menina { filter: none; animation: gelo-pula .5s ease-out 3, gelo-danca 1.1s ease-in-out 1.5s infinite alternate; }
+@keyframes gelo-pula { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-34px) rotate(-3deg) scale(1.06); } }
+@keyframes gelo-danca { from { transform: translateX(-50%) rotate(-2deg); } to { transform: translateX(-50%) translateY(-8px) rotate(2deg); } }
+.gelo-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.gelo-fx { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.treme { animation: gelo-treme .28s; }
+@keyframes gelo-treme { 0%, 100% { transform: translate(0); } 20% { transform: translate(-5px, 2px) rotate(-1deg); } 40% { transform: translate(5px, -2px) rotate(1deg); } 60% { transform: translate(-3px, 1px); } 80% { transform: translate(3px, -1px); } }
+.gelo-fala { position: absolute; z-index: 2; white-space: nowrap; font: 400 1.6rem/1 var(--titulo); color: #fff; -webkit-text-stroke: 5px var(--tinta); paint-order: stroke fill;
+    text-shadow: 3px 4px 0 var(--tinta); transform: translate(-50%, -50%) rotate(var(--r)); animation: gelo-fala .9s ease-out forwards; }
+@keyframes gelo-fala { 0% { opacity: 0; transform: translate(-50%, -30%) rotate(var(--r)) scale(.5); } 15% { opacity: 1; transform: translate(-50%, -60%) rotate(var(--r)) scale(1.15); }
+    100% { opacity: 0; transform: translate(-50%, -170%) rotate(var(--r)) scale(1); } }
+.gelo-lasca { position: absolute; width: 9px; height: 9px; background: #eafaff; border: 2px solid #5fb4e4; border-radius: 2px; }
+.gelo-confete { position: absolute; width: 10px; height: 14px; border-radius: 2px; }
+.gelo-status { margin: 14px 0 0; font-weight: 800; font-size: 1.15rem; }
+.gelo-botoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.gelo-botoes .botao.pequeno { margin-top: 6px; cursor: pointer; }
+@media (max-width: 860px) { .gelo-texto { text-align: center; } .gelo-botoes { justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { .treme, .livre .gelo-menina { animation: none; } .gelo-fala { animation-duration: .01s; } }
+</style>
 </head>
 <body>
 <!-- MANUTENCAO:INICIO (para reabrir o site: mude "ligado" para false, ou apague do MANUTENCAO:INICIO até MANUTENCAO:FIM e o bloco MANUTENCAO:CSS) -->
@@ -559,6 +587,27 @@ if (NATAL) document.documentElement.classList.add('natal');
         <a href="#academy" class="tv" aria-label="Ir para a Futuros Academy">
             <img src="banner-academy.jpg" alt="Futuros Academy: criando shorts e melhorando a qualidade dos vídeos" width="1280" height="720">
         </a>
+    </div>
+</section>
+
+<section class="secao ceu natal-gelo" id="gelo" hidden>
+    <div class="miolo duas-colunas gelo-grade">
+        <div class="gelo-texto">
+            <h2 class="adesivo">Liberte a CreatorGirl!</h2>
+            <p class="intro">A CreatorGirl congelou no frio do Natal. Toque no gelo para quebrar. Ninguém sabe quantas batidas faltam!</p>
+            <p class="gelo-status" id="gelo-status" role="status" aria-live="polite">Toque no gelo para começar.</p>
+            <div class="gelo-botoes">
+                <button type="button" class="botao claro pequeno" id="gelo-som" aria-pressed="false">Som: ligado</button>
+                <button type="button" class="botao rosa pequeno" id="gelo-de-novo" hidden>Congelar de novo</button>
+            </div>
+        </div>
+        <div class="gelo-lado">
+            <button type="button" class="gelo-palco" id="gelo-palco" aria-label="Quebrar o gelo para libertar a CreatorGirl">
+                <img class="gelo-menina" src="creatorgirl.png" alt="CreatorGirl" width="488" height="846" loading="lazy">
+                <svg class="gelo-svg" viewBox="0 0 360 600" aria-hidden="true"></svg>
+                <span class="gelo-fx" aria-hidden="true"></span>
+            </button>
+        </div>
     </div>
 </section>
 
@@ -1343,6 +1392,110 @@ if (NATAL) document.documentElement.classList.add('natal');
     var t = document.querySelector('.topo-texto'), logo = t && t.querySelector('.logo-grande');
     if (t && logo) { var s = document.createElement('p'); s.className = 'natal-selo'; s.textContent = 'Especial de Natal'; t.insertBefore(s, logo); }
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', '#C8202F');
+})();
+</script>
+<script>
+/* Natal: quebre o gelo e liberte a CreatorGirl (só aparece com NATAL = true, lá no <head>) */
+(function () {
+    if (!window.NATAL) return;
+    var sec = document.getElementById('gelo'); if (!sec) return; sec.hidden = false;
+
+    /* ===== Ajustes fáceis ===== */
+    var MIN = 4, MAX = 8;               /* quantas batidas para quebrar: sorteia entre MIN e MAX */
+    var CLIPE = { ini: 0.25, fim: 2.5 }; /* trecho do "It's time" dentro de its-time.mp3 (segundos) */
+    var FALA = "IT'S TIMEE!";
+
+    var palco = document.getElementById('gelo-palco'), svg = palco.querySelector('.gelo-svg'), fx = palco.querySelector('.gelo-fx'),
+        menina = palco.querySelector('.gelo-menina'), status = document.getElementById('gelo-status'),
+        botSom = document.getElementById('gelo-som'), botNovo = document.getElementById('gelo-de-novo');
+    var reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var P = [[40,70],[110,20],[180,45],[250,10],[320,55],[345,140],[330,260],[350,380],[320,520],[250,575],[170,555],[90,580],[35,500],[20,380],[40,260],[25,150]], C = [180, 300];
+    var RACH = ['M180 300 L140 250 L150 190 L110 130 L120 80', 'M180 300 L230 240 L215 180 L260 120 L250 60', 'M180 300 L120 330 L90 290 L50 300',
+        'M180 300 L245 335 L290 310 L335 330', 'M180 300 L160 370 L120 410 L130 480 L100 540', 'M180 300 L205 380 L250 420 L235 490 L260 550',
+        'M165 180 L200 150 L180 100 L195 50', 'M215 180 L180 215 L130 205', 'M120 330 L105 380 L60 400', 'M245 335 L270 390 L320 410'];
+    var clipe = new Audio('its-time.mp3'), musica = new Audio('natal-musica.mp3'), parar = null;
+    clipe.preload = 'auto'; musica.preload = 'none';
+    var total, batidas, quebrado, mudo = false;
+
+    function pitaco(t) { status.textContent = t; }
+    function montar() {
+        var h = '<defs><linearGradient id="geloG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3fcff" stop-opacity=".62"/><stop offset=".5" stop-color="#bfeaff" stop-opacity=".42"/><stop offset="1" stop-color="#8fd0f5" stop-opacity=".55"/></linearGradient></defs>';
+        h += '<g class="g-bloco"><polygon points="' + P.map(function (p) { return p.join(','); }).join(' ') + '" fill="url(#geloG)" stroke="#17101F" stroke-width="5" stroke-linejoin="round"/>';
+        h += '<polygon points="40,70 110,20 180,45 150,130" fill="#fff" opacity=".35"/><polygon points="250,10 320,55 330,140 270,90" fill="#fff" opacity=".3"/><polygon points="90,580 35,500 70,470 120,540" fill="#fff" opacity=".25"/>';
+        h += '<g fill="none" stroke="#0f3b66" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".8">' + RACH.map(function (d) { return '<path d="' + d + '" style="display:none"/>'; }).join('') + '</g></g><g class="g-cacos"></g>';
+        svg.innerHTML = h;
+    }
+    function reiniciar() {
+        parar && parar(); musica.pause(); try { musica.currentTime = 0; } catch (e) {}
+        total = MIN + Math.floor(Math.random() * (MAX - MIN + 1)); batidas = 0; quebrado = false;
+        palco.classList.remove('livre'); palco.removeAttribute('aria-disabled'); botNovo.hidden = true; fx.innerHTML = '';
+        montar(); pitaco('Toque no gelo para começar.');
+    }
+    function tocar(a, ini) { if (mudo) return; try { a.currentTime = ini || 0; var r = a.play(); r && r.catch && r.catch(function () {}); } catch (e) {} }
+    function falaClipe() {
+        if (parar) parar(); tocar(clipe, CLIPE.ini);
+        var t = setTimeout(function () { var v = 1, i = setInterval(function () { v -= .2; if (v <= 0) { clearInterval(i); clipe.pause(); clipe.volume = 1; } else clipe.volume = v; }, 25); parar = function () { clearInterval(i); }; }, (CLIPE.fim - CLIPE.ini - .15) * 1000);
+        parar = function () { clearTimeout(t); clipe.volume = 1; };
+    }
+    function posicao(e) { var r = palco.getBoundingClientRect(); return (e && e.detail !== 0 && e.clientX) ? [e.clientX - r.left, e.clientY - r.top] : [r.width / 2, r.height * .42]; }
+    function lascas(x, y) {
+        if (reduz) return;
+        for (var i = 0; i < 8; i++) {
+            var l = document.createElement('i'); l.className = 'gelo-lasca'; l.style.left = x + 'px'; l.style.top = y + 'px'; fx.appendChild(l);
+            var a = Math.random() * 6.283, d = 30 + Math.random() * 50;
+            l.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d + 30) + 'px) rotate(' + (Math.random() * 360) + 'deg)', opacity: 0 }], { duration: 500 + Math.random() * 300, easing: 'ease-out' }).onfinish = (function (el) { return function () { el.remove(); }; })(l);
+        }
+    }
+    function fala(x, y) {
+        var f = document.createElement('span'); f.className = 'gelo-fala'; f.textContent = FALA; f.style.left = x + 'px'; f.style.top = y + 'px'; f.style.setProperty('--r', (Math.random() * 16 - 8) + 'deg');
+        fx.appendChild(f); setTimeout(function () { f.remove(); }, 1000);
+    }
+    function rachar() {
+        var ps = svg.querySelectorAll('.g-bloco g path'), n = Math.min(ps.length, Math.ceil(batidas / total * ps.length));
+        for (var i = 0; i < n; i++) { var p = ps[i]; if (p.style.display === 'none') { p.style.display = ''; var L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; p.getBoundingClientRect(); p.style.transition = 'stroke-dashoffset .35s ease-out'; p.style.strokeDashoffset = 0; } }
+    }
+    function confete() {
+        if (reduz) return; var cores = ['#E02F40', '#0F7A43', '#FFC93C', '#fff', '#35D6E0'];
+        for (var i = 0; i < 36; i++) {
+            var c = document.createElement('i'); c.className = 'gelo-confete'; c.style.left = '50%'; c.style.top = '45%'; c.style.background = cores[i % cores.length]; fx.appendChild(c);
+            var a = Math.random() * 6.283, d = 120 + Math.random() * 190;
+            c.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d + 160) + 'px) rotate(' + (Math.random() * 720) + 'deg)', opacity: 0 }], { duration: 1200 + Math.random() * 900, easing: 'cubic-bezier(.15,.7,.3,1)' }).onfinish = (function (el) { return function () { el.remove(); }; })(c);
+        }
+    }
+    function quebrar() {
+        quebrado = true; palco.setAttribute('aria-disabled', 'true'); falaClipe();
+        var bloco = svg.querySelector('.g-bloco'), cacos = svg.querySelector('.g-cacos');
+        if (bloco) bloco.style.display = 'none';
+        if (!reduz) {
+            for (var i = 0; i < P.length; i++) {
+                var A = P[i], B = P[(i + 1) % P.length], tri = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                tri.setAttribute('points', C.join(',') + ' ' + A.join(',') + ' ' + B.join(',')); tri.setAttribute('fill', 'url(#geloG)'); tri.setAttribute('stroke', '#17101F'); tri.setAttribute('stroke-width', '4'); tri.setAttribute('stroke-linejoin', 'round');
+                tri.style.transformBox = 'fill-box'; tri.style.transformOrigin = 'center'; cacos.appendChild(tri);
+                var cx = (A[0] + B[0] + C[0]) / 3 - 180, cy = (A[1] + B[1] + C[1]) / 3 - 300;
+                tri.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(' + cx * (1.6 + Math.random()) + 'px,' + (cy * (1 + Math.random()) + 240 + Math.random() * 160) + 'px) rotate(' + ((Math.random() - .5) * 280) + 'deg)', opacity: 0 }],
+                    { duration: 900 + Math.random() * 500, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'forwards' });
+            }
+        }
+        palco.classList.add('livre'); confete(); botNovo.hidden = false;
+        pitaco('A CreatorGirl está livre! Feliz Natal! 🎄');
+        setTimeout(function () { if (!quebrado) return; musica.preload = 'auto'; tocar(musica, 0); }, 350);
+    }
+    palco.addEventListener('click', function (e) {
+        if (quebrado) return;
+        if (batidas === 0) { musica.preload = 'auto'; musica.load(); }
+        batidas++; var pos = posicao(e);
+        palco.classList.remove('treme'); void palco.offsetWidth; palco.classList.add('treme');
+        lascas(pos[0], pos[1]); fala(pos[0], pos[1]);
+        if (batidas >= total) { quebrar(); return; }
+        falaClipe(); rachar();
+        var q = batidas / total; pitaco(q < .4 ? 'O gelo está rachando…' : q < .75 ? 'Mais um pouquinho…' : 'Quase lá!');
+    });
+    botNovo.addEventListener('click', reiniciar);
+    botSom.addEventListener('click', function () {
+        mudo = !mudo; botSom.setAttribute('aria-pressed', String(mudo)); botSom.textContent = mudo ? 'Som: desligado' : 'Som: ligado';
+        if (mudo) { clipe.pause(); musica.pause(); } else if (quebrado && musica.currentTime > 0 && musica.currentTime < musica.duration) { musica.play().catch(function () {}); }
+    });
+    reiniciar();
 })();
 </script>
 </body>
