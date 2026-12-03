@@ -538,6 +538,55 @@ if (NATAL) document.documentElement.classList.add('natal');
 @media (max-width: 600px) { .natal-gelo { padding: 28px 16px; } .gelo-palco { width: min(300px, 78vw); } .gelo-status { font-size: 1.05rem; } }
 @media (prefers-reduced-motion: reduce) { .treme, .livre .gelo-menina { animation: none; } .gelo-fala { animation-duration: .01s; } }
 </style>
+<style id="nozes-css">
+/* ===== Natal: quebre as nozes e descubra frases do próximo Futuros Academy ===== */
+.natal-nozes { padding: 44px 20px; }
+.nozes-grade { align-items: center; }
+.nozes-texto .intro { margin-bottom: 14px; }
+.nozes-cont { display: inline-block; margin: 6px 0 12px; padding: .25em .9em; font-weight: 800; color: var(--tinta); background: var(--sol); border: 3px solid var(--tinta); border-radius: 999px; box-shadow: 0 3px 0 var(--tinta); }
+.nozes-botoes { display: flex; flex-wrap: wrap; gap: 12px; }
+.nozes-botoes .botao.pequeno { margin-top: 4px; cursor: pointer; }
+.nozes-lista { margin-top: 16px; max-width: 520px; }
+.nozes-lista summary { cursor: pointer; font-weight: 800; }
+.nozes-lista ol { margin: 10px 0 0; padding-left: 22px; max-height: 220px; overflow-y: auto; font-size: .95rem; line-height: 1.4; }
+.nozes-lista li { margin-bottom: 6px; }
+.nozes-lista button { margin-top: 10px; font: inherit; font-weight: 700; color: inherit; background: none; border: 0; text-decoration: underline; cursor: pointer; padding: 0; }
+.nozes-palco { display: grid; gap: 22px; width: 100%; max-width: 540px; margin: 0 auto; }
+.nozes-bolha { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 120px; padding: 16px 20px; text-align: center;
+    color: var(--tinta); background: #fff; border: 4px solid var(--tinta); border-radius: 22px; box-shadow: 6px 6px 0 var(--rosa); font-weight: 800; font-size: 1.1rem; line-height: 1.35; }
+.nozes-bolha::after { content: ""; position: absolute; left: 62px; bottom: -15px; width: 24px; height: 24px; background: #fff; border-right: 4px solid var(--tinta); border-bottom: 4px solid var(--tinta); transform: rotate(45deg); }
+.nozes-bolha small { font-size: .78rem; padding: .1em .7em; border-radius: 999px; background: #0F7A43; color: #fff; }
+.nozes-bolha small.velha { background: #8a8499; }
+.nozes-bolha .nova { animation: nz-pop .35s ease-out; }
+@keyframes nz-pop { 0% { opacity: 0; transform: scale(.85) translateY(6px); } 100% { opacity: 1; transform: none; } }
+.nozes-cena { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 8px; }
+.nozes-menina { display: block; height: 290px; width: auto; pointer-events: none; user-select: none; transform-origin: 50% 100%; }
+.nozes-menina.pula { animation: nz-pula .35s ease-out; }
+.nozes-menina.comemora { animation: nz-comemora .7s ease-out; }
+@keyframes nz-pula { 50% { transform: translateY(-14px) rotate(-2deg); } }
+@keyframes nz-comemora { 0%, 100% { transform: none; } 20% { transform: translateY(-34px) rotate(-5deg) scale(1.05); } 45% { transform: translateY(0) rotate(3deg); } 65% { transform: translateY(-18px) rotate(-3deg); } }
+.nozes-mesa { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 14px 12px 18px; margin-bottom: 12px;
+    background: linear-gradient(#b0703d, #8a4f24); border: 4px solid var(--tinta); border-radius: 20px; box-shadow: 0 8px 0 var(--tinta); }
+.noz { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.noz:focus-visible { outline: 4px solid #fff; outline-offset: 2px; border-radius: 18px; }
+.noz svg { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.noz .metade { transition: transform .35s cubic-bezier(.3,1.5,.5,1); transform-origin: 50px 90px; }
+.noz .miolo, .noz .rolo { opacity: 0; transform: scale(.5); transform-origin: 50px 60px; transition: opacity .25s, transform .35s cubic-bezier(.3,1.5,.5,1); }
+.noz .trinca { display: none; }
+.noz.trincada .trinca { display: block; }
+.noz.aberta .metade.e { transform: translate(-16px, 4px) rotate(-34deg); }
+.noz.aberta .metade.d { transform: translate(16px, 4px) rotate(34deg); }
+.noz.aberta .miolo { opacity: 1; transform: none; }
+.noz.aberta .rolo { opacity: 1; transform: translateY(-14px); }
+.noz.treme { animation: gelo-treme .28s; }
+.noz.nova { animation: nz-nova .4s ease-out; }
+@keyframes nz-nova { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+.noz .martelo { position: absolute; left: 30%; top: -34%; width: 70%; pointer-events: none; transform-origin: 85% 90%; animation: nz-martelo .3s ease-in forwards; }
+@keyframes nz-martelo { 0% { opacity: 0; transform: rotate(-60deg); } 30% { opacity: 1; } 70% { transform: rotate(18deg); opacity: 1; } 100% { transform: rotate(18deg); opacity: 0; } }
+@media (max-width: 860px) { .nozes-grade { gap: 18px; } .nozes-texto { text-align: center; } .nozes-botoes { justify-content: center; } .nozes-lista { margin-left: auto; margin-right: auto; text-align: left; } }
+@media (max-width: 600px) { .natal-nozes { padding: 28px 16px; } .nozes-menina { height: 210px; } .nozes-bolha { font-size: 1rem; min-height: 108px; } .nozes-mesa { gap: 2px; padding: 10px 8px 14px; } }
+@media (prefers-reduced-motion: reduce) { .noz.treme, .noz.nova, .nozes-menina, .noz .martelo, .nozes-bolha .nova { animation: none !important; } .noz .metade, .noz .miolo, .noz .rolo { transition: none; } }
+</style>
 </head>
 <body>
 <!-- MANUTENCAO:INICIO (para reabrir o site: mude "ligado" para false, ou apague do MANUTENCAO:INICIO até MANUTENCAO:FIM e o bloco MANUTENCAO:CSS) -->
@@ -610,6 +659,25 @@ if (NATAL) document.documentElement.classList.add('natal');
                 <svg class="gelo-svg" viewBox="0 0 360 520" aria-hidden="true"></svg>
                 <span class="gelo-fx" aria-hidden="true"></span>
             </button>
+        </div>
+    </div>
+</section>
+
+<section class="secao escura natal-nozes" id="nozes" hidden>
+    <div class="miolo duas-colunas nozes-grade">
+        <div class="nozes-texto">
+            <h2 class="adesivo">Quebre as nozes!</h2>
+            <p class="intro">O próximo Futuros Academy vai ser especial de Natal! Quebre as nozes da CreatorGirl (toque duas vezes em cada uma) e descubra frases sobre ele. Mas cuidado: tem muita frase, e nem toda é pista de verdade!</p>
+            <p class="nozes-cont" id="nozes-cont">Frases descobertas: 0</p>
+            <div class="nozes-botoes"><button type="button" class="botao claro pequeno" id="nozes-som" aria-pressed="false">Som: ligado</button></div>
+            <details class="nozes-lista" id="nozes-lista"><summary>Frases que já descobri</summary><ol id="nozes-ol"></ol><button type="button" id="nozes-limpar" hidden>Apagar minha coleção</button></details>
+        </div>
+        <div class="nozes-palco">
+            <div class="nozes-bolha" id="nozes-bolha" role="status" aria-live="polite"><span>Toque duas vezes numa noz para quebrar!</span></div>
+            <div class="nozes-cena">
+                <picture><source srcset="creatorgirl.webp" type="image/webp"><img class="nozes-menina" id="nozes-menina" src="creatorgirl.png" alt="CreatorGirl" width="720" height="1358" loading="lazy"></picture>
+                <div class="nozes-mesa" id="nozes-mesa"></div>
+            </div>
         </div>
     </div>
 </section>
@@ -1501,5 +1569,219 @@ if (NATAL) document.documentElement.classList.add('natal');
     reiniciar();
 })();
 </script>
+<script>
+/* Natal: quebre as nozes e descubra frases do próximo Futuros Academy (só com NATAL = true, lá no <head>) */
+(function () {
+    if (!window.NATAL) return;
+    var sec = document.getElementById('nozes'); if (!sec) return; sec.hidden = false;
+
+    /* ===== AS FRASES: edite à vontade (uma por linha, entre aspas, terminando com vírgula) =====
+       TEMA REAL do Academy de Natal: "Principais erros que você comete ao se inscrever no PKXD Creators ou ao Subir de tier".
+       Dica: pistas de verdade ficam misturadas com despistes e brincadeiras para ninguém descobrir o tema fácil. */
+    var FRASES = [
+        "O próximo Futuros Academy vai ser especial de Natal! 🎄",
+        "Natal chegando, e a próxima aula vem junto.",
+        "Guarde um espaço na agenda: o Academy de Natal vem aí.",
+        "Dessa vez a aula vem embrulhada em papel de presente.",
+        "O Academy de Natal tem tema. O tema, por enquanto, é segredo.",
+        "Cada noz quebrada é um pedacinho do quebra-cabeça do Academy.",
+        "A CreatorGirl já sabe o tema. Ela jura que não vai contar.",
+        "O Academy de Natal vai ter vídeo de dicas, como sempre. Mas o assunto, ah, o assunto.",
+        "Papai Noel já viu o roteiro do Academy. Ele riu em dois momentos e suspirou em um.",
+        "Quem assistir até o final vai sair com a lista de presentes (e de cuidados) arrumada.",
+        "O tema do Academy de Natal tem a ver com quem quer entrar no PKXD Creators. Ou será que é só enfeite?",
+        "O tema do Academy de Natal tem a ver com quem já está no PKXD Creators. Ou será que é só enfeite?",
+        "O tema fala de um pedido. Não é pedido de presente ao Papai Noel.",
+        "O tema fala de uma subida. Não é subida de trenó.",
+        "Tem Creator que vai assistir e pensar: \"nossa, eu fiz exatamente isso\".",
+        "Não é uma aula sobre o que fazer. É mais sobre o que NÃO fazer.",
+        "A aula de Natal é para quem está chegando e para quem já está no caminho.",
+        "Tem quem precise dessa aula antes de apertar um certo botão.",
+        "Tem quem precise dessa aula depois de apertar um certo botão. Tarde demais? Nunca.",
+        "Um erro pequeno na hora de se inscrever pode virar uma resposta que você não queria.",
+        "Muita gente acha que o problema foi azar. Quase sempre foi um detalhe.",
+        "O formulário parece simples. Parece.",
+        "Quem pede para entrar no PKXD Creators sem olhar o que já foi dito por aí costuma tropeçar.",
+        "Pedir para entrar é uma arte. Pedir para subir é outra, e as duas têm pegadinhas.",
+        "Pressa na hora de se inscrever é o pior presente que você dá a si mesmo.",
+        "Quem pede para subir de tier sem olhar o próprio canal com honestidade volta para o início da fila.",
+        "Todo mundo quer o próximo tier. Poucos param para entender o que falta de verdade.",
+        "Tier não sobe de um dia para o outro por vontade. E também não sobe por azar.",
+        "Tem gente que se compara com outro Creator e esquece de olhar o próprio caminho.",
+        "Tem gente que pede para subir cedo demais. Tem gente que espera demais. As duas coisas têm preço.",
+        "Tem tropeço que acontece antes de apertar qualquer botão.",
+        "Tem tropeço que acontece depois de ser aceito. Sim, depois.",
+        "Quem já está dentro do PKXD Creators também pode escorregar. A aula não esqueceu de vocês.",
+        "Já ganhou carvão no sapatinho e não entendeu por quê? A aula explica.",
+        "Quem aprende com o tropeço dos outros chega mais rápido.",
+        "Todo Creator já se enrolou no caminho um dia. A diferença é quem aprendeu.",
+        "Um vídeo bom não salva uma inscrição mal feita.",
+        "Uma inscrição boa não salva um canal parado.",
+        "Ler com calma antes de enviar vale mais do que gravar dez vezes.",
+        "Antes de apertar o botão de enviar, respire. É só o que eu vou dizer.",
+        "Muita vaga é perdida por um detalhe que ninguém percebeu.",
+        "Tem coisa que você faz todo dia achando que ajuda… e que não ajuda nada.",
+        "Já mandou o pedido e ficou esperando resposta que nunca veio? Pense nisso.",
+        "Pedir de novo e de novo e de novo nem sempre acelera a resposta. Só uma pistinha.",
+        "Tem gente que manda pouca coisa e acaba faltando algo importante.",
+        "Tem gente que manda coisa demais e acaba atrapalhando.",
+        "O que você acha que impressiona pode ser justamente o que atrapalha.",
+        "Alguns erros são tão comuns que a equipe decorou o final da história.",
+        "A equipe já viu o mesmo erro tantas vezes que sabe contar de olhos fechados.",
+        "A equipe garante: dá para evitar quase tudo. É só saber onde está a pedra no caminho.",
+        "Muita gente acha que falta talento. Quase sempre falta atenção a um detalhe.",
+        "Tem quem desista no primeiro \"não\". Tem quem aprenda com ele.",
+        "Um \"ainda não\" não é um \"nunca\". Mas pode ser um \"olhe de novo\".",
+        "Quem copia o que viu em outro canal costuma tropeçar no mesmo degrau.",
+        "Cuidado com o conselho de quem nunca passou pelo caminho que você quer percorrer.",
+        "Cuidado com o conselho de quem passou pelo caminho há muito tempo e nunca mais olhou.",
+        "Informação velha é meia furada: parece que serve, mas esfria o pé.",
+        "Quem não confere o que mudou pode estar seguindo o mapa do Natal passado.",
+        "Subir de tier exige olhar para dentro do próprio canal com carinho e honestidade.",
+        "Tem erro que dá para consertar em cinco minutos. Só que ninguém sabe que existe.",
+        "O erro mais comum é aquele que você jura que não tem.",
+        "Descobrir o erro cedo é presente. Descobrir tarde é carvão.",
+        "Meia de Natal só vem com carvão para quem não leu o bilhete até o fim.",
+        "Quem não lê o bilhete até o fim acha que o presente é outro.",
+        "Tem regra que parece pequena e pesa como uma árvore de Natal na hora de avaliar.",
+        "Tem detalhe no perfil que fala mais do que um vídeo inteiro.",
+        "Tem detalhe na hora de se apresentar que muda tudo. E ninguém conta.",
+        "Contar quem você é com clareza vale mais do que contar muita coisa.",
+        "Dizem que o tema é sobre edição de vídeo. Dizem muita coisa.",
+        "Um passarinho me contou que é sobre thumbnails. Passarinho mente.",
+        "Será que o tema é sobre colaborações? Quem sabe, quem sabe…",
+        "Rumor: a aula vai ensinar a ganhar mais inscritos no canal. Rumor.",
+        "Alguém disse algoritmo. Mas alguém também disse rena voadora.",
+        "Pista falsa: o tema envolve roteiros de Natal. Ou será que envolve?",
+        "O quebra-nozes jura que é sobre trends. O quebra-nozes não sabe de nada.",
+        "Talvez o tema seja ideias de série. Talvez sorteios. Talvez nada disso.",
+        "Já pensou se o tema fosse sobre áudio? Ia ser barulhento.",
+        "Um duende jura que o tema é como gravar sem travar. Duende também mente.",
+        "Um elfo apostou que é sobre organizar pasta de vídeos. Perdeu a aposta? Talvez.",
+        "Teoria maluca: o tema é como ganhar likes. A teoria é maluca mesmo.",
+        "Boato do Polo Norte: o tema é como ficar famoso em uma semana. Nem o Polo Norte acredita.",
+        "Rumor: a aula vai ensinar como ter o canal mais bonito. Só rumor.",
+        "O Grinch espalhou que o tema é sobre deletar vídeos. Não confie no Grinch.",
+        "Dizem que a aula vai ter quiz. Dizem que vai ter bolo. Dizem demais.",
+        "Pista misteriosa: o tema tem a ver com uma entrada e uma subida. Ou com uma escada de verdade.",
+        "O tema envolve uma porta. Pode ser a porta da chaminé. Pode ser outra.",
+        "O tema envolve degraus. Pode ser escada de Natal. Pode ser outra coisa.",
+        "Tem uma palavra com \"tier\" na pista. Ou com \"ti-er\". Ou com \"ti-ra\". Quem sabe.",
+        "Tem uma palavra com \"PK\" na pista. Ou foi só o espirro da rena.",
+        "Há quem diga que a palavra \"erro\" aparece no título. Há quem diga que foi um duende.",
+        "Há quem diga que a palavra \"principais\" aparece no título. Há quem diga muita coisa.",
+        "Pista com cara de verdade: um erro bobo pode custar uma vaga.",
+        "Pista com cara de falsa: o segredo é postar vinte vídeos por dia.",
+        "Pista com cara de verdade: ler tudo antes de enviar vale mais do que parece.",
+        "Pista com cara de falsa: o segredo é ter o canal mais famoso do jogo.",
+        "Pista com cara de verdade: a equipe avalia com carinho. E com atenção.",
+        "Pista com cara de falsa: a equipe só avalia no dia de Natal.",
+        "Pista com cara de verdade: a mesma pegadinha derruba muita gente.",
+        "Pista com cara de falsa: o tema é uma pegadinha de 1º de abril.",
+        "Essa noz estava vazia. A CreatorGirl comeu a frase.",
+        "Ho ho ho! Quase abri o presente errado.",
+        "A rena falou que o tema é cenoura. A rena não é confiável.",
+        "A CreatorGirl está de olho: quebre com carinho!",
+        "Quebrar nozes não é fácil, mas você leva jeito.",
+        "Esta noz tinha só uma castanha de Natal e um abraço.",
+        "Pare, respire e quebre mais uma.",
+        "Se a noz não abrir, é porque ela está com medo.",
+        "Isso aí! Mais uma noz no saco do Papai Noel.",
+        "Essa noz tinha uma frase escondida atrás da frase.",
+        "Dica de ouro: quem quebra muitas nozes entende mais do Academy. Ou não.",
+        "Frase guardada com carinho pela CreatorGirl, direto do Polo Norte.",
+        "Essa noz veio com uma pista. A pista foi tomar chocolate quente.",
+        "O duende da fábrica mexeu nas frases. Agora nem ele sabe o que é verdade.",
+        "Misturei tudo na caixa de presentes. Boa sorte, detetive!",
+        "Acabou a tinta da pista. Use a imaginação.",
+        "O quebra-nozes bocejou e esqueceu a frase.",
+        "A CreatorGirl piscou para você. Isso conta como pista?",
+        "Nesta noz tinha uma pista de verdade, mas o esquilo levou.",
+        "Cuidado: tem frase que é só bolinha de neve decorativa.",
+        "Quem lê tudo com calma encontra um padrão. Quem lê com pressa encontra um carvão.",
+        "Se você acha que descobriu, quebre mais dez nozes antes de contar para alguém.",
+        "Pistas demais? O Natal é assim: tudo pisca, nada explica."
+    ];
+    var NOZES = 6;   /* quantas nozes aparecem na mesa */
+
+    var mesa = document.getElementById('nozes-mesa'), bolha = document.getElementById('nozes-bolha'), menina = document.getElementById('nozes-menina'),
+        cont = document.getElementById('nozes-cont'), ol = document.getElementById('nozes-ol'), botSom = document.getElementById('nozes-som'),
+        botLimpar = document.getElementById('nozes-limpar'), reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var CH = 'fc_nozes_v3', vistas = [], mudo = false, ac = null, ultima = -1, completou = false;
+    /* música de Natal (a mesma de quando a CreatorGirl é libertada): começa na primeira noz aberta */
+    var musica = new Audio('natal-musica.mp3'); musica.preload = 'none'; musica.volume = .8;
+    function tocarMusica() { if (mudo) return; if (musica.paused) { try { var r = musica.play(); r && r.catch && r.catch(function () {}); } catch (e) {} } }
+
+    function hash(t) { var h = 5381; for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return String(h); }
+    var H = FRASES.map(hash);
+    try { var g = JSON.parse(localStorage.getItem(CH) || '[]'); if (Array.isArray(g)) vistas = g.filter(function (x) { return H.indexOf(x) > -1; }); } catch (e) {}
+    function salvar() { try { localStorage.setItem(CH, JSON.stringify(vistas)); } catch (e) {} }
+
+    /* ===== som (gerado aqui mesmo, sem arquivo) ===== */
+    function ctx() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; }
+    function estalo(forte) {
+        var c = ctx(); if (!c || mudo) return; var n = c.createBuffer(1, Math.floor(c.sampleRate * .14), c.sampleRate), d = n.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+        var s = c.createBufferSource(); s.buffer = n; var f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = forte ? 1500 : 2500; f.Q.value = .9;
+        var v = c.createGain(); v.gain.value = forte ? .9 : .6; s.connect(f); f.connect(v); v.connect(c.destination); s.start();
+    }
+    function brilho() {
+        var c = ctx(); if (!c || mudo) return;
+        [880, 1318].forEach(function (fr, i) { var o = c.createOscillator(), v = c.createGain(), t = c.currentTime + i * .09; o.type = 'sine'; o.frequency.value = fr;
+            v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.18, t + .02); v.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(v); v.connect(c.destination); o.start(t); o.stop(t + .4); });
+    }
+
+    /* ===== a noz (desenho) ===== */
+    var NOZ = '<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse class="miolo" cx="50" cy="60" rx="25" ry="21" fill="#f1d9a8" stroke="#17101F" stroke-width="3"/>'
+        + '<g class="rolo"><rect x="37" y="26" width="26" height="32" rx="6" fill="#fff" stroke="#17101F" stroke-width="3"/><path d="M43 36h14M43 43h14M43 50h9" stroke="#E02F40" stroke-width="3" stroke-linecap="round"/></g>'
+        + '<g class="metade e"><path d="M50 14C28 12 10 30 12 56C14 80 32 92 50 90Z" fill="#b7783a" stroke="#17101F" stroke-width="4" stroke-linejoin="round"/><path d="M30 30Q26 52 34 74M41 22Q37 52 43 82" stroke="#8a4f24" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="28" cy="36" rx="5" ry="9" fill="#fff" opacity=".25"/></g>'
+        + '<g class="metade d"><path d="M50 14C72 12 90 30 88 56C86 80 68 92 50 90Z" fill="#a46a33" stroke="#17101F" stroke-width="4" stroke-linejoin="round"/><path d="M70 30Q74 52 66 74M59 22Q63 52 57 82" stroke="#7c4620" stroke-width="3" fill="none" stroke-linecap="round"/></g>'
+        + '<path class="trinca" d="M50 14L44 34L56 48L46 66L52 90" stroke="#17101F" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var MARTELO = '<svg class="martelo" viewBox="0 0 80 80" aria-hidden="true"><rect x="40" y="26" width="9" height="50" rx="4" transform="rotate(35 44 50)" fill="#c58a4a" stroke="#17101F" stroke-width="3"/><rect x="6" y="12" width="42" height="24" rx="7" transform="rotate(35 27 24)" fill="#E02F40" stroke="#17101F" stroke-width="3"/></svg>';
+
+    function novaNoz(b) {
+        b.className = 'noz nova'; b.dataset.estado = '0'; b.innerHTML = NOZ; b.setAttribute('aria-label', 'Noz: toque duas vezes para quebrar');
+        setTimeout(function () { b.classList.remove('nova'); }, 450);
+    }
+    for (var i = 0; i < NOZES; i++) { var b = document.createElement('button'); b.type = 'button'; mesa.appendChild(b); novaNoz(b); }
+
+    /* ===== sorteio: primeiro as frases que você ainda não achou ===== */
+    function sortear() {
+        var novas = []; for (var i = 0; i < FRASES.length; i++) if (vistas.indexOf(H[i]) < 0) novas.push(i);
+        var pool = novas.length ? novas : FRASES.map(function (_, k) { return k; }).filter(function (k) { return k !== ultima; });
+        return pool[Math.floor(Math.random() * pool.length)];
+    }
+    function mostrar(i, era) {
+        bolha.innerHTML = ''; var t = document.createElement('span'); t.className = 'nova'; t.textContent = FRASES[i]; bolha.appendChild(t);
+        var tag = document.createElement('small'); tag.className = era ? 'velha' : ''; tag.textContent = era ? 'Você já tinha achado essa' : 'Frase nova!'; bolha.appendChild(tag);
+    }
+    function atualizar() {
+        cont.textContent = 'Frases descobertas: ' + vistas.length + ' de ' + FRASES.length;
+        ol.innerHTML = ''; vistas.forEach(function (h) { var k = H.indexOf(h); if (k > -1) { var li = document.createElement('li'); li.textContent = FRASES[k]; ol.appendChild(li); } });
+        botLimpar.hidden = !vistas.length;
+    }
+    function bate(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+    mesa.addEventListener('click', function (e) {
+        var b = e.target.closest('.noz'); if (!b || b.dataset.estado === '2') return;
+        var est = +b.dataset.estado; if (reduz === false) { var m = document.createElement('span'); m.innerHTML = MARTELO; b.appendChild(m.firstChild); setTimeout(function () { var x = b.querySelector('.martelo'); x && x.remove(); }, 350); }
+        if (est === 0) {
+            if (musica.preload !== 'auto') { musica.preload = 'auto'; musica.load(); }
+            b.dataset.estado = '1'; b.classList.add('trincada'); bate(b, 'treme'); estalo(false); bate(menina, 'pula'); b.setAttribute('aria-label', 'Noz trincada: toque de novo para abrir');
+            return;
+        }
+        b.dataset.estado = '2'; b.classList.add('aberta'); estalo(true); tocarMusica(); setTimeout(brilho, 120); bate(menina, 'comemora'); b.setAttribute('aria-label', 'Noz aberta');
+        var i = sortear(), era = vistas.indexOf(H[i]) > -1; ultima = i; mostrar(i, era);
+        if (!era) { vistas.push(H[i]); salvar(); }
+        atualizar();
+        if (vistas.length === FRASES.length && !completou) { completou = true; setTimeout(function () { bolha.innerHTML = '<span class="nova">Você abriu todas as frases! Agora é só descobrir quais eram verdade… 😏</span>'; }, 3200); }
+        setTimeout(function () { novaNoz(b); }, 1500);
+    });
+    botSom.addEventListener('click', function () { mudo = !mudo; botSom.setAttribute('aria-pressed', String(mudo)); botSom.textContent = mudo ? 'Som: desligado' : 'Som: ligado';
+        if (mudo) musica.pause(); else if (musica.currentTime > 0 && musica.currentTime < musica.duration) musica.play().catch(function () {}); });
+    botLimpar.addEventListener('click', function () { if (!confirm('Apagar todas as frases que você já descobriu?')) return; vistas = []; completou = false; salvar(); atualizar(); bolha.innerHTML = '<span>Coleção apagada. Quebre uma noz para recomeçar!</span>'; });
+    completou = vistas.length === FRASES.length; atualizar();
+})();
+</script>
 </body>
-</html>
+    </html>
