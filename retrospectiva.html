@@ -57,11 +57,17 @@ var W=720,H=1280,cv=document.getElementById('tela'),g=cv.getContext('2d'),$=func
 var cfg=window.FUTUROS_CONFIG||{},fotos=[],logoC=img('logo-creators.png'),logoA=img('logo-academy.png'),buf=null,cenas=[],T=0,beats=[];
 function img(s){var i=new Image();i.src=s;return i}
 function ok(i){return i&&i.complete&&i.naturalWidth>0}
-function rpc(n,a){return fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/rpc/'+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.chave,Authorization:/^eyJ/.test(cfg.chave)?'Bearer '+cfg.chave:undefined},body:JSON.stringify(a||{})}).then(function(r){if(!r.ok)throw new Error('banco');return r.json()})}
-function carregar(){
+function rpc(n,a){var h={'Content-Type':'application/json',apikey:cfg.chave};if(/^eyJ/.test(cfg.chave))h.Authorization='Bearer '+cfg.chave;
+  return fetch(cfg.url.replace(/\/$/,'')+'/rest/v1/rpc/'+n,{method:'POST',headers:h,body:JSON.stringify(a||{})}).then(function(r){if(!r.ok)throw new Error('banco '+r.status);return r.json()})}
+var todos=[];
+function norm(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function carregar(usarTodos){
   return rpc('publico_pngs').then(function(l){
-    l=(l||[]).filter(function(p){return String(p.categoria||'').toLowerCase().indexOf(CATEGORIA)>=0}).slice(0,MAX_FOTOS).reverse();
-    return Promise.all(l.map(function(p,i){return rpc('publico_png',{p_id:p.id}).then(function(r){return new Promise(function(res){var im=new Image();im.onload=function(){res({im:im,cap:(p.nome||'').trim()})};im.onerror=function(){res(null)};im.src=r.imagem})}).catch(function(){return null})}));
+    l=l||[];todos=l;
+    var f=(usarTodos?l:l.filter(function(p){return norm(p.categoria).indexOf('retro')>=0})).slice(0,MAX_FOTOS).reverse();
+    return Promise.all(f.map(function(p){
+      return rpc('publico_png',{p_id:p.id}).then(function(r){return r.imagem}).catch(function(){return p.mini}).then(function(src){
+        return new Promise(function(res){var im=new Image();im.onload=function(){res({im:im,cap:(p.nome||'').trim()})};im.onerror=function(){res(null)};im.src=src||''})})}));
   }).then(function(a){fotos=a.filter(Boolean)});
 }
 /* ===== utilidades de animação ===== */
@@ -173,10 +179,21 @@ function rodar(gravar){
 bP.onclick=function(){rodar(false)};bG.onclick=function(){rodar(true)};
 /* ===== começar ===== */
 if(!cfg.url){msg.textContent='Falta o config.js (o mesmo do site).';return}
-Promise.all([(document.fonts&&document.fonts.load?document.fonts.load('40px "Lilita One"').catch(function(){}):0),carregar(),fetch(MUSICA).then(function(r){return r.arrayBuffer()}).then(function(a){return new (window.AudioContext||window.webkitAudioContext)().decodeAudioData(a)}).then(function(b){buf=b})]).then(function(){
-  if(!fotos.length){msg.textContent='Nenhuma foto ainda. No painel, em "PNGs", suba as fotos com a categoria "'+CATEGORIA+'".';return}
-  fotos.forEach(function(f,i){if(!f.cap||/^(png|img|image)\b/i.test(f.cap)||/^\d+$/.test(f.cap))f.cap=RESERVA[i%RESERVA.length]});
-  beats=acharBatidas(buf);montar();quadro(0);bP.disabled=bG.disabled=false;msg.textContent=fotos.length+' foto(s) • vídeo de ~'+Math.round(T)+'s. Toque em "Gerar vídeo".';
-}).catch(function(){msg.textContent='Não consegui carregar as fotos ou a música. Confira o config.js e se retrospectiva-musica.mp3 está na mesma pasta.'});
+var fonteOk=(document.fonts&&document.fonts.load?document.fonts.load('40px "Lilita One"').catch(function(){}):Promise.resolve());
+var musOk=fetch(MUSICA).then(function(r){if(!r.ok)throw new Error('musica');return r.arrayBuffer()}).then(function(a){return new (window.AudioContext||window.webkitAudioContext)().decodeAudioData(a)}).then(function(b){buf=b});
+function iniciar(usarTodos){
+  msg.textContent='Carregando fotos...';
+  Promise.all([fonteOk,carregar(usarTodos),musOk.catch(function(){buf=null;return 'semmusica'})]).then(function(){
+    if(!buf){msg.textContent='Não achei a música. Coloque o arquivo '+MUSICA+' na mesma pasta desta página.';return}
+    if(!fotos.length){
+      var cats={};todos.forEach(function(p){cats[p.categoria||'(sem categoria)']=1});var nomes=Object.keys(cats);
+      msg.textContent=todos.length?('Achei '+todos.length+' PNG(s) no painel, mas nenhum com a categoria "'+CATEGORIA+'". Categorias que existem: '+nomes.join(', ')+'. '):('O painel não devolveu nenhum PNG. Suba as fotos em "PNGs" com a categoria "'+CATEGORIA+'". ');
+      if(todos.length){var bt=document.createElement('button');bt.className='botao claro';bt.textContent='Usar todos os PNGs mesmo assim';bt.style.marginTop='10px';bt.onclick=function(){iniciar(true)};msg.appendChild(document.createElement('br'));msg.appendChild(bt)}
+      return}
+    fotos.forEach(function(f,i){if(!f.cap||/^(png|img|image)\b/i.test(f.cap)||/^\d+$/.test(f.cap))f.cap=RESERVA[i%RESERVA.length]});
+    beats=acharBatidas(buf);montar();quadro(0);bP.disabled=bG.disabled=false;msg.textContent=fotos.length+' foto(s) • vídeo de ~'+Math.round(T)+'s. Toque em "Gerar vídeo".';
+  }).catch(function(e){msg.textContent='Não consegui falar com o banco ('+(e&&e.message||'erro')+'). Confira o config.js e a internet.'});
+}
+iniciar(false);
 })();
 </script></body></html>
