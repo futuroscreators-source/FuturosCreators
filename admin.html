@@ -221,6 +221,7 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
             <button type="button" role="tab" data-aba="comunidade" id="aba-comunidade">Comunidade</button>
             <button type="button" role="tab" data-aba="stats" id="aba-stats" hidden>Estatísticas</button>
             <button type="button" role="tab" data-aba="beta" id="aba-beta" hidden>Beta</button>
+            <button type="button" role="tab" data-aba="live" id="aba-live" hidden>Live</button>
             <button type="button" role="tab" data-aba="admins" id="aba-admins" hidden>Admins</button>
             <button type="button" role="tab" data-aba="conta">Minha conta</button>
         </div>
@@ -484,6 +485,37 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
             <p class="nota" id="st-msg" role="status"></p>
         </section>
 
+        <section id="tab-live" hidden>
+            <h2>Live do site</h2>
+            <p>Só líderes veem esta aba. Aqui você liga a transmissão que aparece no site, <strong>logo acima da festa</strong>. Dá para usar o <strong>YouTube</strong>, o <strong>player do site</strong> (com a sua própria chave de transmissão) ou os dois ao mesmo tempo: quem assiste escolhe.</p>
+            <div class="b-estado" id="l-estado">
+                <strong id="l-estado-txt">Carregando...</strong>
+                <p id="l-estado-desc"></p>
+                <div class="btns"><button type="button" class="rosa" id="l-aovivo" hidden>Entrar ao vivo agora</button><button type="button" id="l-encerrar" hidden>Encerrar a live</button></div>
+            </div>
+            <form class="form-caixa" id="form-live" novalidate>
+                <div class="marcas inteira"><label><input type="checkbox" id="l-ativa"> Mostrar a live no site</label></div>
+                <div><label for="l-status">Situação <small>breve = só o aviso; ao vivo = player</small></label>
+                    <select id="l-status"><option value="breve">Em breve</option><option value="aovivo">Ao vivo</option><option value="encerrada">Encerrada</option></select></div>
+                <div><label for="l-principal">Player que abre primeiro</label>
+                    <select id="l-principal"><option value="site">Player do site</option><option value="youtube">YouTube</option></select></div>
+                <div class="inteira"><label for="l-titulo">Título</label><input id="l-titulo" type="text" maxlength="80" autocomplete="off" placeholder="Acompanhe o Futuros Celebration!"></div>
+                <div><label for="l-quando">Quando <small>texto livre</small></label><input id="l-quando" type="text" maxlength="80" autocomplete="off" placeholder="Sábado, às 20h"></div>
+                <div><label for="l-desc">Recado <small>opcional</small></label><input id="l-desc" type="text" maxlength="400" autocomplete="off" placeholder="Quem não estava na lista pode assistir por aqui!"></div>
+                <div class="inteira"><label for="l-yt">YouTube <small>cole o link da live ou só o código</small></label><input id="l-yt" type="text" maxlength="200" autocomplete="off" placeholder="https://www.youtube.com/watch?v=..."><small id="l-yt-prev"></small></div>
+                <div class="inteira"><label for="l-hls">Player do site <small>endereço da transmissão, começa com https:// e termina em .m3u8</small></label><input id="l-hls" type="text" maxlength="300" autocomplete="off" placeholder="https://live.seusite.com/celebration/index.m3u8"></div>
+                <div class="inteira"><h3>Chave de transmissão (para o OBS)</h3>
+                    <p class="dica">Guarde aqui o servidor e a chave que você usa no OBS (é opcional, só para não esquecer). <strong>Gerar uma chave aqui não liga nada sozinho:</strong> a mesma chave precisa estar configurada no seu servidor de transmissão. Veja o LIVE-GUIA.md. Não mostre esta tela para ninguém.</p></div>
+                <div><label for="l-rtmp">Servidor (RTMP)</label><input id="l-rtmp" type="text" maxlength="200" autocomplete="off" placeholder="rtmp://live.seusite.com/celebration"></div>
+                <div><label for="l-chave">Chave</label><input id="l-chave" type="password" maxlength="200" autocomplete="off" spellcheck="false"></div>
+                <div class="btns inteira">
+                    <button type="button" id="l-ver">Mostrar chave</button><button type="button" id="l-copiar-chave">Copiar chave</button><button type="button" id="l-copiar-rtmp">Copiar servidor</button><button type="button" id="l-gerar">Gerar chave nova</button>
+                </div>
+                <div class="btns inteira"><button type="submit" class="rosa" id="l-salvar">Salvar</button></div>
+            </form>
+            <p class="nota" id="l-msg" role="status"></p>
+        </section>
+
         <section id="tab-beta" hidden>
             <h2>Acesso ao Beta</h2>
             <p>Só líderes veem esta aba. Com o beta <strong>fechado</strong>, o <strong>/beta</strong> só abre para quem tem um código. Com ele <strong>aberto</strong>, qualquer pessoa com o link entra sem código. Os códigos abaixo continuam guardados e voltam a valer quando você fechar de novo. Cada código aparece <strong>uma única vez</strong>, na hora em que é criado.</p>
@@ -657,7 +689,7 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
     function abrirPainel() {
         ping().then(function () {
             $('#tela-login').hidden = true; $('#tela-painel').hidden = false;
-            $('#aba-admins').hidden = !S.lider; $('#aba-stats').hidden = !S.lider; $('#aba-beta').hidden = !S.lider;
+            $('#aba-admins').hidden = !S.lider; $('#aba-stats').hidden = !S.lider; $('#aba-beta').hidden = !S.lider; $('#aba-live').hidden = !S.lider;
             atualizarTudo();
             clearInterval(S.timer);
             S.timer = setInterval(function () { ping().then(atualizarTudo).catch(function () {}); }, 25000);
@@ -669,8 +701,8 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
     function ping() {
         return chamar('admin_ping').then(function (r) {
             S.usuario = r.usuario; S.lider = !!r.lider; S.online = r.online || [];
-            $('#aba-stats').hidden = !S.lider; $('#aba-beta').hidden = !S.lider;
-            if (!S.lider && (S.aba === 'stats' || S.aba === 'beta')) abrirAba('inscricoes');
+            $('#aba-stats').hidden = !S.lider; $('#aba-beta').hidden = !S.lider; $('#aba-live').hidden = !S.lider;
+            if (!S.lider && (S.aba === 'stats' || S.aba === 'beta' || S.aba === 'live')) abrirAba('inscricoes');
             $('#eu-nome').textContent = S.usuario;
             $('#eu-lider').hidden = !S.lider;
             $('#online-texto').textContent = 'Admins online: ' + S.online.length + (S.online.length ? ' (' + S.online.join(', ') + ')' : '');
@@ -685,14 +717,15 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
         b.addEventListener('click', function () { abrirAba(b.dataset.aba); });
     });
     function abrirAba(nome) {
-        if ((nome === 'stats' || nome === 'beta') && !S.lider) nome = 'inscricoes';
+        if ((nome === 'stats' || nome === 'beta' || nome === 'live') && !S.lider) nome = 'inscricoes';
         S.aba = nome;
         if (nome === 'pngs' && !S.pngsCarregados) carregarPngs();
         if (nome === 'stats') carregarStats();
         if (nome === 'beta') carregarBeta();
+        if (nome === 'live') carregarLive();
         if (nome === 'quests') carregarQuests();
         if (nome === 'comunidade') carregarComunidade();
-        ['inscricoes', 'videos', 'noticias', 'equipe', 'pngs', 'festas', 'destaque', 'quests', 'chat', 'feedbacks', 'comunidade', 'stats', 'beta', 'admins', 'conta'].forEach(function (a) {
+        ['inscricoes', 'videos', 'noticias', 'equipe', 'pngs', 'festas', 'destaque', 'quests', 'chat', 'feedbacks', 'comunidade', 'stats', 'beta', 'live', 'admins', 'conta'].forEach(function (a) {
             var sec = $('#tab-' + a); if (sec) sec.hidden = a !== nome;
             var bt = $('.abas button[data-aba="' + a + '"]'); if (bt) bt.classList.toggle('ativa', a === nome);
         });
@@ -1869,6 +1902,62 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
         if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(texto).then(function () { return true; }, reserva);
         return Promise.resolve(reserva());
     }
+
+    /* ---------- Live ---------- */
+    var fLive = $('#form-live'), lmsg = $('#l-msg'), ROTLIVE = { breve: 'EM BREVE', aovivo: 'AO VIVO', encerrada: 'ENCERRADA' };
+    function ytId(t) {
+        t = String(t || '').trim(); if (/^[A-Za-z0-9_-]{11}$/.test(t)) return t;
+        var m = t.match(/(?:youtu\.be\/|[?&]v=|\/live\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : '';
+    }
+    function pintarEstadoLive() {
+        var l = S.live || {}, no = !!l.ativa;
+        $('#l-estado-txt').textContent = no ? 'No site agora: ' + (ROTLIVE[l.status] || 'EM BREVE') : 'A live está escondida do site';
+        $('#l-estado-desc').textContent = no ? 'As pessoas veem a seção "' + (l.titulo || 'Acompanhe o Futuros Celebration!') + '" acima da festa.' : 'Marque "Mostrar a live no site" e salve quando quiser que ela apareça.';
+        $('#l-aovivo').hidden = l.status === 'aovivo' && no; $('#l-encerrar').hidden = !(no && l.status === 'aovivo');
+    }
+    function preencherLive() {
+        var l = S.live || {};
+        $('#l-ativa').checked = !!l.ativa; $('#l-status').value = l.status || 'breve'; $('#l-principal').value = l.principal || 'site';
+        $('#l-titulo').value = l.titulo || ''; $('#l-quando').value = l.quando || ''; $('#l-desc').value = l.descricao || '';
+        $('#l-yt').value = l.youtube_id || ''; $('#l-hls').value = l.hls_url || ''; $('#l-rtmp').value = l.rtmp_url || ''; $('#l-chave').value = l.chave || '';
+        $('#l-yt-prev').textContent = l.youtube_id ? 'Código do vídeo reconhecido: ' + l.youtube_id : '';
+        pintarEstadoLive();
+    }
+    function carregarLive() {
+        return chamar('admin_live_obter').then(function (r) { S.live = r || {}; preencherLive(); }).catch(function (e) {
+            $('#l-estado-txt').textContent = 'Não consegui carregar a live'; $('#l-estado-desc').textContent = (e.message || '') + ' Rode o arquivo live.sql no Supabase e recarregue.';
+        });
+    }
+    function salvarLive(mudancas) {
+        lmsg.textContent = '';
+        var d = Object.assign({
+            ativa: $('#l-ativa').checked, status: $('#l-status').value, principal: $('#l-principal').value, titulo: $('#l-titulo').value.trim(), quando: $('#l-quando').value.trim(),
+            descricao: $('#l-desc').value.trim(), yt: $('#l-yt').value.trim(), hls: $('#l-hls').value.trim(), rtmp: $('#l-rtmp').value.trim(), chave: $('#l-chave').value
+        }, mudancas || {});
+        var id = ytId(d.yt);
+        if (d.yt && !id) { lmsg.textContent = 'Não reconheci esse link do YouTube. Cole o link da live ou só o código de 11 letras.'; return Promise.resolve(false); }
+        if (d.hls && !/^https:\/\/[^\s"'<>]+$/i.test(d.hls)) { lmsg.textContent = 'O endereço do player do site precisa começar com https:// e não ter espaços.'; return Promise.resolve(false); }
+        if (d.titulo && d.titulo.length < 3) { lmsg.textContent = 'O título está curto demais.'; return Promise.resolve(false); }
+        if (d.ativa && d.status === 'aovivo' && !id && !d.hls) { lmsg.textContent = 'Para ir ao vivo, coloque o YouTube ou o endereço do player do site.'; return Promise.resolve(false); }
+        var b = $('#l-salvar'); b.disabled = true;
+        return chamar('admin_live_salvar', {
+            p_ativa: d.ativa, p_status: d.status, p_titulo: d.titulo || 'Acompanhe o Futuros Celebration!', p_descricao: d.descricao, p_quando: d.quando,
+            p_youtube_id: id, p_hls_url: d.hls, p_principal: d.principal, p_rtmp_url: d.rtmp, p_chave: d.chave
+        }).then(function () { return carregarLive().then(function () { lmsg.textContent = 'Salvo. O site atualiza sozinho em até 30 segundos.'; return true; }); })
+          .catch(function (e) { lmsg.textContent = e.message; return false; }).then(function (ok) { b.disabled = false; return ok; });
+    }
+    fLive.addEventListener('submit', function (ev) { ev.preventDefault(); salvarLive(); });
+    $('#l-aovivo').addEventListener('click', function () { $('#l-ativa').checked = true; $('#l-status').value = 'aovivo'; salvarLive({ ativa: true, status: 'aovivo' }); });
+    $('#l-encerrar').addEventListener('click', function () { $('#l-status').value = 'encerrada'; salvarLive({ status: 'encerrada' }); });
+    $('#l-yt').addEventListener('input', function () { var id = ytId(this.value); $('#l-yt-prev').textContent = this.value.trim() ? (id ? 'Código do vídeo reconhecido: ' + id : 'Ainda não reconheci esse link.') : ''; });
+    $('#l-ver').addEventListener('click', function () { var c = $('#l-chave'), ver = c.type === 'password'; c.type = ver ? 'text' : 'password'; this.textContent = ver ? 'Esconder chave' : 'Mostrar chave'; });
+    $('#l-copiar-chave').addEventListener('click', function () { var c = $('#l-chave'); copiar(c.value, c).then(function (ok) { lmsg.textContent = ok ? 'Chave copiada.' : 'Não consegui copiar. Mostre a chave e copie na mão.'; }); });
+    $('#l-copiar-rtmp').addEventListener('click', function () { var c = $('#l-rtmp'); copiar(c.value, c).then(function (ok) { lmsg.textContent = ok ? 'Servidor copiado.' : 'Não consegui copiar. Copie na mão.'; }); });
+    $('#l-gerar').addEventListener('click', function () {
+        var letras = 'abcdefghjkmnpqrstuvwxyz23456789', b = new Uint8Array(24), k = ''; crypto.getRandomValues(b); b.forEach(function (x) { k += letras[x % letras.length]; });
+        var c = $('#l-chave'); c.value = k; c.type = 'text'; $('#l-ver').textContent = 'Esconder chave';
+        lmsg.textContent = 'Chave nova gerada. Clique em Salvar e coloque a MESMA chave no seu servidor de transmissão. Enquanto o servidor não souber dela, ela não vale nada.';
+    });
 
     function desenharFestas() {
         var raiz = $('#f-lista'); raiz.replaceChildren();

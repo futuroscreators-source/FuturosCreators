@@ -587,6 +587,35 @@ if (NATAL) document.documentElement.classList.add('natal');
 @media (max-width: 600px) { .natal-nozes { padding: 28px 16px; } .nozes-menina { height: 210px; } .nozes-bolha { font-size: 1rem; min-height: 108px; } .nozes-mesa { gap: 2px; padding: 10px 8px 14px; } }
 @media (prefers-reduced-motion: reduce) { .noz.treme, .noz.nova, .nozes-menina, .noz .martelo, .nozes-bolha .nova { animation: none !important; } .noz .metade, .noz .miolo, .noz .rolo { transition: none; } }
 </style>
+<style id="live-css">
+/* ===== Live: Acompanhe o Futuros Celebration (fica logo acima da festa) ===== */
+.secao.live { background: var(--uva); color: #fff; }
+.live-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: 8px; }
+.live-topo .adesivo { margin: 0; }
+.live-selo { display: inline-flex; align-items: center; gap: 8px; padding: .3em .95em; font-weight: 800; font-size: .95rem; letter-spacing: .04em; text-transform: uppercase;
+    color: #fff; background: #E02F40; border: 3px solid var(--tinta); border-radius: 999px; box-shadow: 0 3px 0 var(--tinta); }
+.live-selo::before { content: ""; width: .7em; height: .7em; border-radius: 50%; background: #fff; animation: live-pulsa 1.2s ease-in-out infinite; }
+.live-selo.breve { background: var(--sol); color: var(--tinta); }
+.live-selo.breve::before { background: var(--tinta); animation: none; }
+.live-selo.encerrada { background: #8a8499; }
+.live-selo.encerrada::before { animation: none; }
+@keyframes live-pulsa { 50% { opacity: .25; } }
+.live-quando { margin: 0 0 10px; font: 400 clamp(1.3rem, 3.5vw, 1.9rem)/1.15 var(--titulo); }
+.live-abas { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 18px; }
+.live-abas button { padding: .45em 1.15em; font: inherit; font-weight: 800; color: var(--tinta); background: #fff; border: 3px solid var(--tinta); border-radius: 999px; box-shadow: 0 4px 0 var(--tinta); cursor: pointer; }
+.live-abas button[aria-selected="true"] { background: var(--sol); }
+.live-abas button:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
+.live-tela { position: relative; width: 100%; max-width: 960px; aspect-ratio: 16 / 9; margin-top: 18px; overflow: hidden; background: #0d0716;
+    border: 5px solid var(--tinta); border-radius: 22px; box-shadow: 10px 10px 0 var(--rosa); }
+.live-abas + .live-tela { margin-top: 0; }
+.live-tela iframe, .live-tela video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.live-espera { position: absolute; inset: 0; display: grid; place-content: center; gap: 8px; padding: 20px; text-align: center; }
+.live-espera strong { font: 400 clamp(1.4rem, 4vw, 2.2rem)/1.15 var(--titulo); }
+.live-espera span { font-weight: 700; opacity: .9; }
+.live-aviso { margin: 16px 0 0; min-height: 1.4em; font-weight: 700; }
+@media (max-width: 600px) { .live-tela { border-width: 4px; border-radius: 16px; box-shadow: 6px 6px 0 var(--rosa); } .live-topo .adesivo { font-size: clamp(1.7rem, 8vw, 2.2rem); } }
+@media (prefers-reduced-motion: reduce) { .live-selo::before { animation: none; } }
+</style>
 </head>
 <body>
 <!-- MANUTENCAO:INICIO (para reabrir o site: mude "ligado" para false, ou apague do MANUTENCAO:INICIO até MANUTENCAO:FIM e o bloco MANUTENCAO:CSS) -->
@@ -616,6 +645,7 @@ if (NATAL) document.documentElement.classList.add('natal');
 <section class="topo" id="inicio">
     <div class="raios" aria-hidden="true"></div>
     <nav class="menu" aria-label="Principal">
+        <a href="#live" id="menu-live" hidden>Live</a>
         <a href="#festa" id="menu-festa" class="menu-festa" hidden>Festa</a>
         <a href="#academy">Academy</a>
         <a href="#yoan-news" id="menu-yoan-news" hidden>Yoan News</a>
@@ -679,6 +709,23 @@ if (NATAL) document.documentElement.classList.add('natal');
                 <div class="nozes-mesa" id="nozes-mesa"></div>
             </div>
         </div>
+    </div>
+</section>
+
+<section class="secao live" id="live" hidden aria-labelledby="live-titulo">
+    <div class="miolo">
+        <div class="live-topo">
+            <span class="live-selo breve" id="live-selo">Em breve</span>
+            <h2 class="adesivo" id="live-titulo">Acompanhe o Futuros Celebration!</h2>
+        </div>
+        <p class="live-quando" id="live-quando" hidden></p>
+        <p class="intro" id="live-desc" hidden></p>
+        <div class="live-abas" id="live-abas" role="tablist" aria-label="Onde assistir" hidden>
+            <button type="button" role="tab" data-fonte="site" aria-selected="false">Player do site</button>
+            <button type="button" role="tab" data-fonte="youtube" aria-selected="false">YouTube</button>
+        </div>
+        <div class="live-tela" id="live-tela"></div>
+        <p class="live-aviso" id="live-aviso" role="status" aria-live="polite"></p>
     </div>
 </section>
 
@@ -1576,7 +1623,6 @@ if (NATAL) document.documentElement.classList.add('natal');
     var sec = document.getElementById('nozes'); if (!sec) return; sec.hidden = false;
 
     /* ===== AS FRASES: edite à vontade (uma por linha, entre aspas, terminando com vírgula) =====
-       TEMA REAL do Academy de Natal: "Principais erros que você comete ao se inscrever no PKXD Creators ou ao Subir de tier".
        Dica: pistas de verdade ficam misturadas com despistes e brincadeiras para ninguém descobrir o tema fácil. */
     var FRASES = [
         "O próximo Futuros Academy vai ser especial de Natal! 🎄",
@@ -1781,6 +1827,81 @@ if (NATAL) document.documentElement.classList.add('natal');
         if (mudo) musica.pause(); else if (musica.currentTime > 0 && musica.currentTime < musica.duration) musica.play().catch(function () {}); });
     botLimpar.addEventListener('click', function () { if (!confirm('Apagar todas as frases que você já descobriu?')) return; vistas = []; completou = false; salvar(); atualizar(); bolha.innerHTML = '<span>Coleção apagada. Quebre uma noz para recomeçar!</span>'; });
     completou = vistas.length === FRASES.length; atualizar();
+})();
+</script>
+<script>
+/* Live: mostra a transmissão (YouTube e/ou player do site) quando ela estiver ligada no admin */
+(function () {
+    var sec = document.getElementById('live'); if (!sec || !window.FC) return;
+    var tela = document.getElementById('live-tela'), selo = document.getElementById('live-selo'), titulo = document.getElementById('live-titulo'),
+        quando = document.getElementById('live-quando'), desc = document.getElementById('live-desc'), abas = document.getElementById('live-abas'),
+        aviso = document.getElementById('live-aviso'), menu = document.getElementById('menu-live');
+    var ROT = { breve: 'Em breve', aovivo: 'Ao vivo', encerrada: 'Encerrada' };
+    var estado = null, assinatura = '', fonte = '', escolhida = false, hls = null, tentar = null;
+
+    function ytOk(id) { return /^[A-Za-z0-9_-]{11}$/.test(id || ''); }
+    function hlsOk(u) { return /^https:\/\/[^\s"'<>]+$/i.test(u || ''); }
+    function limpar() { clearTimeout(tentar); if (hls) { try { hls.destroy(); } catch (e) {} hls = null; } tela.replaceChildren(); aviso.textContent = ''; }
+    function espera(t, sub) {
+        var d = document.createElement('div'); d.className = 'live-espera'; var a = document.createElement('strong'); a.textContent = t; d.appendChild(a);
+        if (sub) { var b = document.createElement('span'); b.textContent = sub; d.appendChild(b); } tela.appendChild(d);
+    }
+    function tocarYoutube(id) {
+        var f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1'; f.title = 'Transmissão no YouTube';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; tela.appendChild(f);
+    }
+    function carregarLib(ok, falhou) {
+        if (window.Hls) return ok();
+        var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js'; s.onload = ok; s.onerror = falhou; document.head.appendChild(s);
+    }
+    function tocarSite(url) {
+        var v = document.createElement('video'); v.controls = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; tela.appendChild(v);
+        function semSinal() { aviso.textContent = 'Ainda sem sinal da transmissão. Tentando de novo…'; }
+        if (v.canPlayType('application/vnd.apple.mpegurl')) {            /* Safari e iPhone tocam HLS sozinhos */
+            v.src = url;
+            v.addEventListener('error', function () { semSinal(); tentar = setTimeout(function () { v.src = url; }, 8000); });
+            v.addEventListener('playing', function () { aviso.textContent = ''; });
+            return;
+        }
+        carregarLib(function () {
+            if (!window.Hls || !Hls.isSupported()) { aviso.textContent = 'Seu navegador não toca esse player. Use a aba do YouTube, se ela existir.'; return; }
+            (function ligar() {
+                hls = new Hls(); hls.loadSource(url); hls.attachMedia(v);
+                hls.on(Hls.Events.MANIFEST_PARSED, function () { aviso.textContent = ''; });
+                hls.on(Hls.Events.ERROR, function (ev, d) { if (d && d.fatal) { semSinal(); try { hls.destroy(); } catch (e) {} hls = null; tentar = setTimeout(ligar, 8000); } });
+            })();
+        }, function () { aviso.textContent = 'Não consegui carregar o player. Confira a internet ou use a aba do YouTube.'; });
+    }
+    function desenhar() {
+        var e = estado;
+        if (!e) { sec.hidden = true; menu.hidden = true; limpar(); return; }
+        sec.hidden = false; menu.hidden = false;
+        titulo.textContent = e.titulo || 'Acompanhe o Futuros Celebration!';
+        var st = ROT[e.status] ? e.status : 'breve'; selo.textContent = ROT[st]; selo.className = 'live-selo ' + st;
+        quando.textContent = e.quando || ''; quando.hidden = !e.quando; desc.textContent = e.descricao || ''; desc.hidden = !e.descricao;
+        var temSite = hlsOk(e.hls_url), temYt = ytOk(e.youtube_id), op = [];
+        if (st === 'encerrada') { if (temYt) op.push('youtube'); } else { if (temSite) op.push('site'); if (temYt) op.push('youtube'); }
+        if (!escolhida || op.indexOf(fonte) < 0) fonte = op.indexOf(e.principal) > -1 ? e.principal : (op[0] || '');
+        abas.hidden = op.length < 2;
+        Array.prototype.forEach.call(abas.querySelectorAll('button'), function (b) { b.hidden = op.indexOf(b.dataset.fonte) < 0; b.setAttribute('aria-selected', String(b.dataset.fonte === fonte)); });
+        limpar();
+        if (st === 'breve') { espera('A live começa em breve!', e.quando || 'Esta página atualiza sozinha. É só ficar por aqui.'); return; }
+        if (!fonte) { espera(st === 'encerrada' ? 'A live terminou. Obrigado por assistir!' : 'A transmissão já já aparece aqui.', ''); return; }
+        if (fonte === 'youtube') tocarYoutube(e.youtube_id); else tocarSite(e.hls_url);
+        if (st === 'encerrada') aviso.textContent = 'A live terminou. Obrigado por assistir! Você pode rever a gravação aqui.';
+    }
+    abas.addEventListener('click', function (ev) {
+        var b = ev.target.closest('button[data-fonte]'); if (!b || b.dataset.fonte === fonte) return;
+        fonte = b.dataset.fonte; escolhida = true; desenhar();
+    });
+    function carregar() {
+        return FC.rpc('publico_live_estado').then(function (r) {
+            var a = JSON.stringify(r || null); if (a === assinatura) return;
+            assinatura = a; estado = (r && r.ativa) ? r : null; desenhar();
+        }).catch(function () { /* sem banco ou sem o live.sql: a seção continua escondida */ });
+    }
+    carregar();
+    setInterval(function () { if (!document.hidden) carregar(); }, 30000);
 })();
 </script>
 </body>
