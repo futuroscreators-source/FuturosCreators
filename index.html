@@ -600,7 +600,7 @@ if (NATAL) document.documentElement.classList.add('natal');
 </div>
 <script>
 (function () {
-    var ligado = true;   /* true = site em manutenção; false = site aberto (normal) */
+    var ligado = false;   /* true = site em manutenção; false = site aberto (normal) */
     var el = document.getElementById('manutencao');
     if (!ligado) { el.parentNode.removeChild(el); return; }
     function travar() {
