@@ -600,6 +600,9 @@ if (NATAL) document.documentElement.classList.add('natal');
 .live-selo.encerrada { background: #8a8499; }
 .live-selo.encerrada::before { animation: none; }
 @keyframes live-pulsa { 50% { opacity: .25; } }
+.live-capa { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.live-tela.tem-capa .live-espera { place-content: end start; justify-items: start; text-align: left; padding: clamp(14px, 3.5vw, 32px);
+    background: linear-gradient(to top, rgba(13,7,22,.92) 0%, rgba(13,7,22,.55) 45%, rgba(13,7,22,0) 80%); text-shadow: 0 2px 8px rgba(0,0,0,.6); }
 .live-quando { margin: 0 0 10px; font: 400 clamp(1.3rem, 3.5vw, 1.9rem)/1.15 var(--titulo); }
 .live-abas { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 18px; }
 .live-abas button { padding: .45em 1.15em; font: inherit; font-weight: 800; color: var(--tinta); background: #fff; border: 3px solid var(--tinta); border-radius: 999px; box-shadow: 0 4px 0 var(--tinta); cursor: pointer; }
@@ -1841,10 +1844,28 @@ if (NATAL) document.documentElement.classList.add('natal');
 
     function ytOk(id) { return /^[A-Za-z0-9_-]{11}$/.test(id || ''); }
     function hlsOk(u) { return /^https:\/\/[^\s"'<>]+$/i.test(u || ''); }
-    function limpar() { clearTimeout(tentar); if (hls) { try { hls.destroy(); } catch (e) {} hls = null; } tela.replaceChildren(); aviso.textContent = ''; }
+    function limpar() { clearTimeout(tentar); if (hls) { try { hls.destroy(); } catch (e) {} hls = null; } tela.replaceChildren(); tela.classList.remove('tem-capa'); aviso.textContent = ''; }
     function espera(t, sub) {
         var d = document.createElement('div'); d.className = 'live-espera'; var a = document.createElement('strong'); a.textContent = t; d.appendChild(a);
         if (sub) { var b = document.createElement('span'); b.textContent = sub; d.appendChild(b); } tela.appendChild(d);
+    }
+    /* Capa: 1) a enviada no admin, 2) a miniatura do YouTube, 3) sem capa = fundo escuro de sempre */
+    function capaOk(c) { return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(c || ''); }
+    function poeCapa(e) {
+        var lista = [];
+        if (capaOk(e.capa)) lista.push(e.capa);
+        if (ytOk(e.youtube_id)) {
+            lista.push('https://img.youtube.com/vi/' + e.youtube_id + '/maxresdefault.jpg');
+            lista.push('https://img.youtube.com/vi/' + e.youtube_id + '/hqdefault.jpg');
+        }
+        if (!lista.length) return;
+        var img = document.createElement('img'), i = 0; img.className = 'live-capa'; img.alt = ''; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+        function proxima() { i++; if (i < lista.length) img.src = lista[i]; else img.remove(); }
+        img.onerror = proxima;
+        img.onload = function () {                                   /* o YouTube devolve uma imagem minúscula quando a grande não existe */
+            if (img.naturalWidth < 200 && i < lista.length - 1) proxima(); else tela.classList.add('tem-capa');
+        };
+        img.src = lista[0]; tela.appendChild(img);
     }
     function tocarYoutube(id) {
         var f = document.createElement('iframe'); f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1'; f.title = 'Transmissão no YouTube';
@@ -1885,8 +1906,8 @@ if (NATAL) document.documentElement.classList.add('natal');
         abas.hidden = op.length < 2;
         Array.prototype.forEach.call(abas.querySelectorAll('button'), function (b) { b.hidden = op.indexOf(b.dataset.fonte) < 0; b.setAttribute('aria-selected', String(b.dataset.fonte === fonte)); });
         limpar();
-        if (st === 'breve') { espera('A live começa em breve!', e.quando || 'Esta página atualiza sozinha. É só ficar por aqui.'); return; }
-        if (!fonte) { espera(st === 'encerrada' ? 'A live terminou. Obrigado por assistir!' : 'A transmissão já já aparece aqui.', ''); return; }
+        if (st === 'breve') { poeCapa(e); espera('A live começa em breve!', e.quando || 'Esta página atualiza sozinha. É só ficar por aqui.'); return; }
+        if (!fonte) { poeCapa(e); espera(st === 'encerrada' ? 'A live terminou. Obrigado por assistir!' : 'A transmissão já já aparece aqui.', ''); return; }
         if (fonte === 'youtube') tocarYoutube(e.youtube_id); else tocarSite(e.hls_url);
         if (st === 'encerrada') aviso.textContent = 'A live terminou. Obrigado por assistir! Você pode rever a gravação aqui.';
     }

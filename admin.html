@@ -181,6 +181,9 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
 .b-estado.fechado { background: #ffb3c9; }
 .b-estado strong { font: 400 1.4rem var(--titulo); }
 .b-estado p { margin: 4px 0 8px; font-weight: 700; }
+.capa-linha { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.capa-linha img { width: 176px; aspect-ratio: 16 / 9; object-fit: cover; border: 3px solid var(--tinta); border-radius: 10px; background: #0d0716; }
+.capa-linha input[type=file] { flex: 1 1 200px; min-width: 0; font: 600 .95rem var(--texto); }
 </style>
 </head>
 <body>
@@ -503,6 +506,9 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
                 <div><label for="l-quando">Quando <small>texto livre</small></label><input id="l-quando" type="text" maxlength="80" autocomplete="off" placeholder="Sábado, às 20h"></div>
                 <div><label for="l-desc">Recado <small>opcional</small></label><input id="l-desc" type="text" maxlength="400" autocomplete="off" placeholder="Quem não estava na lista pode assistir por aqui!"></div>
                 <div class="inteira"><label for="l-yt">YouTube <small>cole o link da live ou só o código</small></label><input id="l-yt" type="text" maxlength="200" autocomplete="off" placeholder="https://www.youtube.com/watch?v=..."><small id="l-yt-prev"></small></div>
+                <div class="inteira"><label for="l-capa">Capa da live <small>aparece enquanto a live não começa. Sem imagem enviada, o site usa a capa do YouTube</small></label>
+                    <div class="capa-linha"><img id="l-capa-prev" alt="Prévia da capa" hidden><input id="l-capa" type="file" accept="image/*"><button type="button" id="l-capa-x" hidden>Tirar capa enviada</button></div>
+                    <small id="l-capa-info"></small></div>
                 <div class="inteira"><label for="l-hls">Player do site <small>endereço da transmissão, começa com https:// e termina em .m3u8</small></label><input id="l-hls" type="text" maxlength="300" autocomplete="off" placeholder="https://live.seusite.com/celebration/index.m3u8"></div>
                 <div class="inteira"><h3>Chave de transmissão (para o OBS)</h3>
                     <p class="dica">Guarde aqui o servidor e a chave que você usa no OBS (é opcional, só para não esquecer). <strong>Gerar uma chave aqui não liga nada sozinho:</strong> a mesma chave precisa estar configurada no seu servidor de transmissão. Veja o LIVE-GUIA.md. Não mostre esta tela para ninguém.</p></div>
@@ -1921,7 +1927,17 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
         $('#l-titulo').value = l.titulo || ''; $('#l-quando').value = l.quando || ''; $('#l-desc').value = l.descricao || '';
         $('#l-yt').value = l.youtube_id || ''; $('#l-hls').value = l.hls_url || ''; $('#l-rtmp').value = l.rtmp_url || ''; $('#l-chave').value = l.chave || '';
         $('#l-yt-prev').textContent = l.youtube_id ? 'Código do vídeo reconhecido: ' + l.youtube_id : '';
+        S.capaNova = null; $('#l-capa').value = ''; pintarCapa();
         pintarEstadoLive();
+    }
+    /* Capa: enviada (S.capaNova ou a salva) tem prioridade; senão a miniatura do YouTube; senão fundo escuro */
+    function pintarCapa() {
+        var l = S.live || {}, id = ytId($('#l-yt').value), enviada = (S.capaNova !== null && S.capaNova !== undefined) ? S.capaNova : (l.capa || ''),
+            prev = $('#l-capa-prev'), info = $('#l-capa-info');
+        var src = enviada || (id ? 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg' : '');
+        prev.hidden = !src; if (src) prev.src = src; else prev.removeAttribute('src');
+        $('#l-capa-x').hidden = !enviada;
+        info.textContent = enviada ? 'Usando a capa enviada.' : (id ? 'Usando a capa do YouTube (pega sozinha do link da live).' : 'Sem capa: o site mostra o fundo escuro com o dia e a hora.');
     }
     function carregarLive() {
         return chamar('admin_live_obter').then(function (r) { S.live = r || {}; preencherLive(); }).catch(function (e) {
@@ -1940,16 +1956,34 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
         if (d.titulo && d.titulo.length < 3) { lmsg.textContent = 'O título está curto demais.'; return Promise.resolve(false); }
         if (d.ativa && d.status === 'aovivo' && !id && !d.hls) { lmsg.textContent = 'Para ir ao vivo, coloque o YouTube ou o endereço do player do site.'; return Promise.resolve(false); }
         var b = $('#l-salvar'); b.disabled = true;
-        return chamar('admin_live_salvar', {
+        var args = {
             p_ativa: d.ativa, p_status: d.status, p_titulo: d.titulo || 'Acompanhe o Futuros Celebration!', p_descricao: d.descricao, p_quando: d.quando,
             p_youtube_id: id, p_hls_url: d.hls, p_principal: d.principal, p_rtmp_url: d.rtmp, p_chave: d.chave
-        }).then(function () { return carregarLive().then(function () { lmsg.textContent = 'Salvo. O site atualiza sozinho em até 30 segundos.'; return true; }); })
-          .catch(function (e) { lmsg.textContent = e.message; return false; }).then(function (ok) { b.disabled = false; return ok; });
+        };
+        if (S.capaNova !== null && S.capaNova !== undefined) args.p_capa = S.capaNova;   /* só vai quando você escolheu ou tirou a capa */
+        return chamar('admin_live_salvar', args).then(function () { return carregarLive().then(function () { lmsg.textContent = 'Salvo. O site atualiza sozinho em até 30 segundos.'; return true; }); })
+          .catch(function (e) { lmsg.textContent = e.message + (args.p_capa !== undefined ? ' (Para salvar capa, rode o live-capa.sql no Supabase.)' : ''); return false; }).then(function (ok) { b.disabled = false; return ok; });
     }
     fLive.addEventListener('submit', function (ev) { ev.preventDefault(); salvarLive(); });
     $('#l-aovivo').addEventListener('click', function () { $('#l-ativa').checked = true; $('#l-status').value = 'aovivo'; salvarLive({ ativa: true, status: 'aovivo' }); });
     $('#l-encerrar').addEventListener('click', function () { $('#l-status').value = 'encerrada'; salvarLive({ status: 'encerrada' }); });
     $('#l-yt').addEventListener('input', function () { var id = ytId(this.value); $('#l-yt-prev').textContent = this.value.trim() ? (id ? 'Código do vídeo reconhecido: ' + id : 'Ainda não reconheci esse link.') : ''; });
+    $('#l-capa').addEventListener('change', function () {
+        var inp = this, arq = inp.files && inp.files[0]; if (!arq) return;
+        if (!/^image\//.test(arq.type)) { lmsg.textContent = 'Escolha um arquivo de imagem.'; inp.value = ''; return; }
+        var url = URL.createObjectURL(arq), img = new Image();
+        img.onload = function () {                                   /* recorta em 16:9 e reduz, para ficar leve no banco */
+            var W = 960, H = 540, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+            var ctx = cv.getContext('2d'); ctx.fillStyle = '#0d0716'; ctx.fillRect(0, 0, W, H);
+            var r = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * r, h = img.naturalHeight * r;
+            ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h); URL.revokeObjectURL(url);
+            S.capaNova = cv.toDataURL('image/jpeg', 0.72); pintarCapa(); lmsg.textContent = 'Capa pronta. Clique em Salvar para ela aparecer no site.';
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); lmsg.textContent = 'Não consegui abrir essa imagem. Tente outra.'; inp.value = ''; };
+        img.src = url;
+    });
+    $('#l-capa-x').addEventListener('click', function () { S.capaNova = ''; $('#l-capa').value = ''; pintarCapa(); lmsg.textContent = 'Capa enviada removida. Clique em Salvar.'; });
+    $('#l-yt').addEventListener('input', pintarCapa);
     $('#l-ver').addEventListener('click', function () { var c = $('#l-chave'), ver = c.type === 'password'; c.type = ver ? 'text' : 'password'; this.textContent = ver ? 'Esconder chave' : 'Mostrar chave'; });
     $('#l-copiar-chave').addEventListener('click', function () { var c = $('#l-chave'); copiar(c.value, c).then(function (ok) { lmsg.textContent = ok ? 'Chave copiada.' : 'Não consegui copiar. Mostre a chave e copie na mão.'; }); });
     $('#l-copiar-rtmp').addEventListener('click', function () { var c = $('#l-rtmp'); copiar(c.value, c).then(function (ok) { lmsg.textContent = ok ? 'Servidor copiado.' : 'Não consegui copiar. Copie na mão.'; }); });
