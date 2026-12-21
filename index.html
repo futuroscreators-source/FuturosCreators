@@ -2410,13 +2410,33 @@ if (NATAL) document.documentElement.classList.add('natal');
     let visivel = false, comecou = false, loop = null;
     new IntersectionObserver(es => { visivel = es[0].isIntersecting; if (visivel && !comecou) { comecou = true; carregar(); } if (visivel && loop) loop(); }, { threshold: 0.05 }).observe(host);
 
+    async function acharModelo() {
+        const nome = MODELO.split('/').pop(), cand = [MODELO, '/' + MODELO, nome, '/' + nome, 'models/' + nome, '/models/' + nome, 'assets/' + nome, '/assets/' + nome], falhas = [];
+        for (const u of cand) {
+            try {
+                const r = await fetch(u, { cache: 'no-cache' });
+                if (!r.ok) { falhas.push(u + ' → erro ' + r.status); continue; }
+                const buf = await r.arrayBuffer(), h = new Uint8Array(buf, 0, 4);
+                if (h[0] === 0x67 && h[1] === 0x6c && h[2] === 0x54 && h[3] === 0x46) return buf;   /* "glTF" */
+                const ini = new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(60, buf.byteLength)));
+                falhas.push(u + (ini.indexOf('git-lfs') >= 0 ? ' → é só um ponteiro do Git LFS (suba o arquivo de verdade)' : ' → a resposta não é um modelo 3D (a página devolveu outro conteúdo)'));
+            } catch (e) { falhas.push(u + ' → ' + e.message); }
+        }
+        const e = new Error(falhas.join('\n')); e.arquivo = true; throw e;
+    }
     async function carregar() {
+        let etapa = 'o three.js';
         try {
             const THREE = await import('three');
             const [{ GLTFLoader }, { clone }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/utils/SkeletonUtils.js')]);
-            const gltf = await new GLTFLoader().loadAsync(MODELO);
-            montar(THREE, gltf, clone);
-        } catch (e) { console.error(e); txt.textContent = 'Não consegui carregar o jogo 3D. Confira se o arquivo ' + MODELO + ' foi enviado para o site.'; }
+            etapa = 'o modelo 3D'; const buf = await acharModelo();
+            etapa = 'a leitura do modelo'; const gltf = await new Promise((ok, no) => new GLTFLoader().parse(buf, '', ok, no));
+            etapa = 'a montagem do jogo'; montar(THREE, gltf, clone);
+        } catch (e) {
+            console.error(e);
+            const dica = etapa === 'o three.js' ? 'Não consegui baixar o three.js (cdn.jsdelivr.net). Verifique a internet ou se algum bloqueador está impedindo.' : etapa === 'o modelo 3D' ? 'Não achei o arquivo ' + MODELO.split('/').pop() + ' no site. Ele precisa estar na pasta "modelos" (ao lado do index.html).' : 'Falhou ' + etapa + '.';
+            txt.textContent = dica; const d = document.createElement('small'); d.style.cssText = 'display:block;max-width:34em;font-size:.75rem;opacity:.85;white-space:pre-wrap;word-break:break-all'; d.textContent = String(e && e.message || e).slice(0, 600); txt.appendChild(d);
+        }
     }
 
     function montar(T, gltf, clone) {
