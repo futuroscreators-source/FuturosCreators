@@ -2008,6 +2008,7 @@ if (NATAL) document.documentElement.classList.add('natal');
     var reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /* ===== Estado ===== */
+    var paraCima = 0, trapaca = false;
     var estado = 'parado', pontos = 0, tempo = TEMPO, streak = 0, cestas = 0, lancamentos = 0, tempoJogo = 0, fimPendente = false, ultSeg = -1;
     var melhor = 0, novoRecorde = false, mudo = false, ac = null, agora = 0, ult = 0, rodando = false, visivel = false;
     var bola = null, puxando = null, teclado = { ativo: false, ang: 52, forca: 85 };
@@ -2088,6 +2089,12 @@ if (NATAL) document.documentElement.classList.add('natal');
     function lancar(vx, vy) {
         if (estado !== 'jogando' || bola.voando || fimPendente) return;
         bola.vx = vx; bola.vy = vy; bola.voando = true; bola.t = 0; lancamentos++;
+        /* trapaça: 3 arremessos seguidos para cima = pontos x10 e +5 minutos */
+        paraCima = (vy < 0 && Math.abs(vx) < -vy * 0.27) ? paraCima + 1 : 0;
+        if (paraCima >= 3 && !trapaca) {
+            trapaca = true; tempo += 300;
+            texto(W / 2, H / 2, 'TRAPAÇA! x10 e +5 min', '#FFC93C', 34); confete(W / 2, H / 2, 46); hud(); falar('Trapaça ativada!');
+        }
         teclado.ativo = false; SOM.lancar();
     }
 
@@ -2105,9 +2112,9 @@ if (NATAL) document.documentElement.classList.add('natal');
 
     function pontuar(b, limpa) {
         b.pontuou = true; b.fimT = 0.95; streak++; cestas++;
-        var base = limpa ? 3 : 2, mult = b.dourada ? 2 : 1, bonus = streak >= 6 ? 2 : streak >= 3 ? 1 : 0, ganho = base * mult + bonus;
+        var base = limpa ? 3 : 2, mult = b.dourada ? 2 : 1, bonus = streak >= 6 ? 2 : streak >= 3 ? 1 : 0, ganho = (base * mult + bonus) * (trapaca ? 10 : 1);
         pontos += ganho; aro.rede = 1;
-        if (limpa) tempo = Math.min(TEMPO_MAX, tempo + BONUS_LIMPA);
+        if (limpa) tempo = Math.max(tempo, Math.min(TEMPO_MAX, tempo + BONUS_LIMPA));
         texto(aro.cx, aro.cy - 60, (limpa ? 'LIMPA! ' : '') + '+' + ganho, b.dourada ? '#FFC93C' : '#fff', 34);
         if (streak >= 3) texto(aro.cx, aro.cy - 20, 'COMBO x' + streak, '#35D6E0', 24);
         if (limpa) texto(aro.cx + 60, aro.cy + 4, '+' + BONUS_LIMPA + 's', '#9dffc4', 22);
@@ -2374,16 +2381,16 @@ if (NATAL) document.documentElement.classList.add('natal');
 
     function definirTela(mostrar) { tela.hidden = !mostrar; cv.classList.toggle('jogando', !mostrar); }
     function comecar() {
-        audio(); estado = 'jogando'; pontos = 0; tempo = TEMPO; streak = 0; cestas = 0; lancamentos = 0; tempoJogo = 0; fimPendente = false; ultSeg = -1; novoRecorde = false;
+        audio(); estado = 'jogando'; pontos = 0; tempo = TEMPO; streak = 0; cestas = 0; lancamentos = 0; tempoJogo = 0; fimPendente = false; ultSeg = -1; novoRecorde = false; paraCima = 0; trapaca = false;
         parts.length = 0; textos.length = 0; aro.x = aro.alvoX = 470; aro.y = aro.alvoY = 190; puxando = null; teclado.ativo = false;
         proximaBola(); definirTela(false); btnDividir.hidden = true; hud(); falar('Valendo! Arraste para trás e solte.');
         if (!window.matchMedia || !matchMedia('(pointer: coarse)').matches) { try { cv.focus({ preventScroll: true }); } catch (e) { } }
     }
     function fim() {
         estado = 'fim'; puxando = null; fimPendente = false; hud();
-        if (pontos > melhor) { melhor = pontos; novoRecorde = pontos > 0; try { localStorage.setItem(CH, JSON.stringify({ melhor: melhor })); } catch (e) {} elRecorde.textContent = melhor; }
+        if (!trapaca && pontos > melhor) { melhor = pontos; novoRecorde = pontos > 0; try { localStorage.setItem(CH, JSON.stringify({ melhor: melhor })); } catch (e) {} elRecorde.textContent = melhor; }
         var frase = pontos < 10 ? 'Aquecendo! Treine mais um pouco.' : pontos < 25 ? 'Boa mira! Dá para melhorar.' : pontos < 45 ? 'Que mira! Craque do Natal.' : 'Lenda do Natal! Ninguém te para.';
-        elTitulo.textContent = 'Tempo esgotado!'; elTexto.textContent = (novoRecorde ? 'Novo recorde! ' : '') + frase + ' Você acertou ' + cestas + (cestas === 1 ? ' cesta.' : ' cestas.');
+        elTitulo.textContent = 'Tempo esgotado!'; elTexto.textContent = (novoRecorde ? 'Novo recorde! ' : '') + (trapaca ? 'Partida com trapaça não vai para o ranking. ' : '') + frase + ' Você acertou ' + cestas + (cestas === 1 ? ' cesta.' : ' cestas.');
         elPlacar.hidden = false; elPlacar.textContent = pontos + ' pts'; btnJogar.textContent = 'Jogar de novo'; btnDividir.hidden = pontos === 0;
         definirTela(true); (novoRecorde ? SOM.recorde : SOM.fim)(); falar('Fim de jogo. Você fez ' + pontos + ' pontos.');
         if (novoRecorde && !reduz) confete(W / 2, 120, 40);
