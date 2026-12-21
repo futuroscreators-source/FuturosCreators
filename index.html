@@ -622,6 +622,30 @@ if (NATAL) document.documentElement.classList.add('natal');
 }
 @media (prefers-reduced-motion: reduce) { .cesta-hud .urgente b { animation: none; } }
 </style>
+<style id="penalti-css">
+/* ===== Natal: Pênaltis de Natal (3D) ===== */
+.natal-penalti { padding: 44px 20px; }
+.pen-topo { max-width: 900px; margin: 0 auto 16px; } .pen-topo .intro { margin: 0; }
+.pen-hud { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 900px; margin: 0 auto 12px; padding: .5em 1em; background: #fff; color: var(--tinta); border: 4px solid var(--tinta); border-radius: 18px; box-shadow: 0 4px 0 var(--tinta); }
+.pen-pips { display: flex; gap: 8px; } .pen-pip { width: 30px; height: 30px; display: grid; place-items: center; font: 400 1.1rem/1 var(--titulo); color: #fff; background: #d8d2c4; border: 3px solid var(--tinta); border-radius: 50%; }
+.pen-pip.gol { background: #0F7A43; } .pen-pip.erro { background: #E02F40; } .pen-pip.vez { background: #FFC93C; color: var(--tinta); animation: pen-pulsa .7s ease-in-out infinite alternate; }
+@keyframes pen-pulsa { to { transform: scale(1.18); } }
+.pen-hud b { font: 400 1.35rem/1 var(--titulo); } .pen-hud small { font-weight: 800; opacity: .7; }
+.pen-jogo { position: relative; max-width: 900px; margin: 0 auto; aspect-ratio: 16 / 10; background: #0a1a3a; border: 6px solid var(--tinta); border-radius: 26px; box-shadow: 10px 10px 0 #E02F40; overflow: hidden; }
+.pen-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.pen-canvas.mira { touch-action: none; }
+.pen-msg { position: absolute; left: 0; right: 0; top: 14%; text-align: center; pointer-events: none; font: 400 clamp(2.2rem, 9vw, 4.6rem)/1 var(--titulo); color: #fff; -webkit-text-stroke: 9px var(--tinta); paint-order: stroke fill; text-shadow: 4px 5px 0 var(--tinta); opacity: 0; }
+.pen-msg.on { animation: pen-msg 1.9s ease-out forwards; } .pen-msg.gol { color: #FFC93C; }
+@keyframes pen-msg { 0% { opacity: 0; transform: scale(.4) rotate(-6deg); } 12% { opacity: 1; transform: scale(1.12) rotate(-3deg); } 22% { transform: scale(1) rotate(-3deg); } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(1) rotate(-3deg) translateY(-20px); } }
+.pen-dica { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; pointer-events: none; font-weight: 800; font-size: .95rem; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.6); }
+.pen-tela { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 18px; text-align: center; color: #fff; background: rgba(15, 61, 46, .8); }
+.pen-tela h3 { margin: 0; font: 400 clamp(2rem, 7vw, 3.2rem)/1.05 var(--titulo); -webkit-text-stroke: 7px var(--tinta); paint-order: stroke fill; text-shadow: 3px 4px 0 var(--tinta); }
+.pen-tela p { margin: 0; max-width: 28em; font-weight: 800; font-size: 1.05rem; }
+.pen-botoes { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 900px; margin: 10px auto 0; }
+.pen-status { max-width: 900px; margin: 10px auto 0; text-align: center; font-weight: 800; min-height: 1.5em; }
+@media (max-width: 600px) { .natal-penalti { padding: 28px 12px; } .pen-jogo { aspect-ratio: 4 / 5; border-width: 5px; border-radius: 20px; box-shadow: 6px 6px 0 #E02F40; } .pen-pip { width: 26px; height: 26px; } .pen-tela p { font-size: .95rem; } }
+@media (prefers-reduced-motion: reduce) { .pen-pip.vez { animation: none; } }
+</style>
 <style id="live-css">
 /* ===== Live: Acompanhe o Futuros Celebration (fica logo acima da festa) ===== */
 .secao.live { background: var(--uva); color: #fff; }
@@ -686,6 +710,7 @@ if (NATAL) document.documentElement.classList.add('natal');
         <a href="#live" id="menu-live" hidden>Live</a>
         <a href="#festa" id="menu-festa" class="menu-festa" hidden>Festa</a>
         <a href="#cesta" id="menu-cesta" hidden>Jogo</a>
+        <a href="#penalti" id="menu-penalti" hidden>Pênaltis</a>
         <a href="#academy">Academy</a>
         <a href="#yoan-news" id="menu-yoan-news" hidden>Yoan News</a>
         <a href="#destaque" id="menu-destaque" hidden>Destaque</a>
@@ -779,6 +804,34 @@ if (NATAL) document.documentElement.classList.add('natal');
             <button type="button" class="botao claro pequeno" id="cesta-dividir" hidden>Compartilhar meu placar</button>
         </div>
         <p class="cesta-dica">Teclado: ↑ ↓ mudam o ângulo, ← → mudam a força, espaço lança.</p>
+    </div>
+</section>
+
+<section class="secao escura natal-penalti" id="penalti" hidden>
+    <div class="miolo">
+        <div class="pen-topo">
+            <h2 class="adesivo">Pênaltis de Natal!</h2>
+            <p class="intro">Você tem 5 cobranças contra o goleiro. Arraste do chão até o canto do gol onde quer chutar e solte: quanto mais rápido o arrasto, mais forte o chute, mas menos preciso!</p>
+        </div>
+        <div class="pen-hud">
+            <div class="pen-pips" id="pen-pips" aria-hidden="true"></div>
+            <div><small>Gols </small><b id="pen-gols">0</b> <small>&nbsp; Recorde </small><b id="pen-recorde">0</b></div>
+        </div>
+        <div class="pen-jogo" id="pen-jogo">
+            <canvas class="pen-canvas" id="pen-canvas" role="img" aria-label="Jogo de pênaltis em 3D. Arraste do chão até o canto do gol e solte para chutar, ou toque no ponto do gol."></canvas>
+            <div class="pen-msg" id="pen-msg" aria-hidden="true"></div>
+            <div class="pen-dica" id="pen-dica" hidden>Arraste até o canto do gol e solte</div>
+            <div class="pen-tela" id="pen-tela">
+                <h3 id="pen-titulo">Pênaltis de Natal</h3>
+                <p id="pen-texto">Carregando os jogadores…</p>
+                <button type="button" class="botao rosa" id="pen-jogar" disabled>Jogar</button>
+            </div>
+        </div>
+        <p class="pen-status" id="pen-status" role="status" aria-live="polite"></p>
+        <div class="pen-botoes">
+            <button type="button" class="botao claro pequeno" id="pen-som" aria-pressed="false">Som: ligado</button>
+            <button type="button" class="botao claro pequeno" id="pen-dividir" hidden>Compartilhar meu placar</button>
+        </div>
     </div>
 </section>
 
@@ -2319,6 +2372,285 @@ if (NATAL) document.documentElement.classList.add('natal');
         else falar('Tire um print do placar para mostrar aos amigos!');
     });
     definirTela(true); hud();
+})();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+/* Natal: Pênaltis de Natal em 3D (só com NATAL = true; o three.js só baixa quando o jogo aparece na tela) */
+(function () {
+    'use strict';
+    if (!window.NATAL) return;
+    const $ = id => document.getElementById(id);
+    const sec = $('penalti'); if (!sec) return; sec.hidden = false; if ($('menu-penalti')) $('menu-penalti').hidden = false;
+
+    /* ===== Ajustes fáceis ===== */
+    const MODELO = 'modelos/jogador.glb';   /* o modelo 3D (copie o arquivo para esta pasta do site) */
+    const RODADAS = 5;                      /* quantas cobranças por partida */
+    const LER_BASE = 0.28, LER_POR_RODADA = 0.1;  /* chance do goleiro "adivinhar" o canto (sobe a cada rodada) */
+    const CH = 'fc_penalti_v1';
+
+    const GL = 3.65, GA = 2.44, PROF = 1.5, BZ = 9, R = 0.13, G = 9.8, S = 0.92, QUIQUE = 0.55;
+    const host = $('pen-jogo'), cv = $('pen-canvas'), tela = $('pen-tela'), tit = $('pen-titulo'), txt = $('pen-texto'), btn = $('pen-jogar'), msg = $('pen-msg'),
+        pips = $('pen-pips'), elGols = $('pen-gols'), elRec = $('pen-recorde'), stat = $('pen-status'), btnSom = $('pen-som'), btnDiv = $('pen-dividir'), dica = $('pen-dica');
+    const reduz = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let melhor = 0, mudo = false, ac = null;
+    try { const s = JSON.parse(localStorage.getItem(CH) || 'null'); if (s && s.melhor > 0) melhor = s.melhor | 0; } catch (e) {}
+    elRec.textContent = melhor;
+    const falar = t => { stat.textContent = t; };
+
+    /* ===== Som sintetizado ===== */
+    function audio() { if (mudo) return null; if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; }
+    function tom(f, d, tipo, v, f2, at) { const a = audio(); if (!a) return; const t = a.currentTime + (at || 0), o = a.createOscillator(), g = a.createGain(); o.type = tipo || 'sine'; o.frequency.setValueAtTime(f, t);
+        if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || .15, t + .01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .03); }
+    const SOM = { chute: () => { tom(180, .12, 'sine', .3, 60); tom(900, .06, 'triangle', .06, 300); }, trave: () => { tom(1300, .4, 'triangle', .16); tom(1950, .3, 'sine', .06); },
+        gol: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tom(f, .25, 'triangle', .13, 0, i * .08)), defesa: () => { tom(260, .18, 'square', .08, 130); }, fora: () => tom(330, .35, 'sine', .08, 150),
+        fim: () => [784, 659, 523, 392].forEach((f, i) => tom(f, .3, 'triangle', .13, 0, i * .16)) };
+
+    /* ===== Carrega o three.js e o modelo só quando o jogo aparece ===== */
+    let visivel = false, comecou = false, loop = null;
+    new IntersectionObserver(es => { visivel = es[0].isIntersecting; if (visivel && !comecou) { comecou = true; carregar(); } if (visivel && loop) loop(); }, { threshold: 0.05 }).observe(host);
+
+    async function carregar() {
+        try {
+            const THREE = await import('three');
+            const [{ GLTFLoader }, { clone }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/utils/SkeletonUtils.js')]);
+            const gltf = await new GLTFLoader().loadAsync(MODELO);
+            montar(THREE, gltf, clone);
+        } catch (e) { console.error(e); txt.textContent = 'Não consegui carregar o jogo 3D. Confira se o arquivo ' + MODELO + ' foi enviado para o site.'; }
+    }
+
+    function montar(T, gltf, clone) {
+        const renderer = new T.WebGLRenderer({ canvas: cv, antialias: true });
+        renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+        const scene = new T.Scene(); scene.background = new T.Color(0x0a1a3a); scene.fog = new T.Fog(0x0a1a3a, 28, 70);
+        const cam = new T.PerspectiveCamera(38, 1.6, 0.1, 200);
+        scene.add(new T.HemisphereLight(0xcfe2ff, 0x3b5a45, 1.5));
+        const sol = new T.DirectionalLight(0xfff1dd, 2.2); sol.position.set(-6, 12, 14); scene.add(sol);
+        const maxAniso = renderer.capabilities.getMaxAnisotropy();
+        const canvasTex = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = maxAniso; return t; };
+
+        /* --- campo --- */
+        const campoTex = canvasTex(1024, 1024, (x) => {
+            const px = v => (v + 20) * 25.6, pz = v => (v + 8) * 25.6;
+            for (let i = 0; i < 20; i++) { x.fillStyle = i % 2 ? '#2f8f4e' : '#2a8347'; x.fillRect(0, pz(-8 + i * 2), 1024, 2 * 25.6 + 1); }
+            x.strokeStyle = '#fff'; x.lineWidth = 6; x.strokeRect(px(-9), pz(0), 18 * 25.6, 13.5 * 25.6); x.strokeRect(px(-4.5), pz(0), 9 * 25.6, 4.5 * 25.6);
+            x.beginPath(); x.moveTo(0, pz(0)); x.lineTo(1024, pz(0)); x.stroke(); x.beginPath(); x.arc(px(0), pz(9), 6, 0, 7); x.fillStyle = '#fff'; x.fill();
+            x.beginPath(); x.arc(px(0), pz(9), 9.15 * 25.6, 0.2 * Math.PI, 0.8 * Math.PI); x.stroke();
+            let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+            for (let i = 0; i < 220; i++) { const a = rnd() * 6.283, d = 340 + rnd() * 260, cx = 512 + Math.cos(a) * d * 1.05, cy = 512 + Math.sin(a) * d * 1.05; x.fillStyle = 'rgba(255,255,255,' + (.25 + rnd() * .5) + ')'; x.beginPath(); x.ellipse(cx, cy, 14 + rnd() * 40, 8 + rnd() * 22, rnd() * 3, 0, 7); x.fill(); }
+        });
+        const campo = new T.Mesh(new T.PlaneGeometry(40, 40), new T.MeshStandardMaterial({ map: campoTex, roughness: 1 })); campo.rotation.x = -Math.PI / 2; campo.position.z = 12; scene.add(campo);
+        const neveChao = new T.Mesh(new T.PlaneGeometry(300, 300), new T.MeshStandardMaterial({ color: 0xdfeefa, roughness: 1 })); neveChao.rotation.x = -Math.PI / 2; neveChao.position.y = -0.03; scene.add(neveChao);
+
+        /* --- placas de publicidade, árvores e colinas --- */
+        const placaTex = canvasTex(1024, 96, (x, w, h) => { x.fillStyle = '#C8202F'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = "400 56px 'Lilita One','Trebuchet MS',sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('FUTUROS CREATORS  ★  FELIZ NATAL  ★', w / 2, h / 2 + 3); });
+        for (const [x, z, ry, w] of [[0, -4.5, 0, 17], [-9.3, -1.5, 0.5, 6], [9.3, -1.5, -0.5, 6]]) { placaTex.wrapS = T.RepeatWrapping; const p = new T.Mesh(new T.BoxGeometry(w, 0.95, 0.12), new T.MeshStandardMaterial({ map: placaTex })); p.position.set(x, 0.48, z); p.rotation.y = ry; scene.add(p); }
+        const luzMat = [0xff4d5e, 0xffd34d, 0x5ee6ff, 0xff8ad8].map(c => new T.MeshBasicMaterial({ color: c })), luzCor = [0xff4d5e, 0xffd34d, 0x5ee6ff, 0xff8ad8];
+        const verde = new T.MeshStandardMaterial({ color: 0x0f5a3a, flatShading: true, roughness: 1 }), neveMat = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }), bolaLuz = new T.SphereGeometry(0.07, 8, 6);
+        function arvore(x, z, h) { const g = new T.Group(); for (let i = 0; i < 3; i++) { const c = new T.Mesh(new T.ConeGeometry(h * (0.42 - i * 0.09), h * 0.5, 9), verde); c.position.y = h * (0.28 + i * 0.22); g.add(c); }
+            for (let i = 0; i < 9; i++) { const a = i * 2.4, u = i / 9, l = new T.Mesh(bolaLuz, luzMat[i % 4]); l.position.set(Math.cos(a) * h * .3 * (1 - u * .8), h * (.15 + .62 * u), Math.sin(a) * h * .3 * (1 - u * .8) + h * .06); g.add(l); }
+            g.position.set(x, 0, z); scene.add(g); }
+        [[-8, -8, 4.5], [-12, -5, 3.6], [-15, -10, 5.2], [-5, -12, 4], [7, -9, 4.8], [11.5, -6, 3.8], [15, -11, 5.4], [4, -14, 4.2], [-17, 2, 4], [17, 1, 4.4], [-18, 9, 3.6], [18, 10, 3.8]].forEach(a => arvore(...a));
+        for (const [x, z, r] of [[-22, -24, 14], [8, -30, 18], [30, -22, 13]]) { const m = new T.Mesh(new T.SphereGeometry(r, 18, 10), neveMat); m.scale.y = 0.32; m.position.set(x, -r * 0.1, z); scene.add(m); }
+        const estr = new Float32Array(300); for (let i = 0; i < 100; i++) { const a = Math.random() * 6.283, e = 0.15 + Math.random() * 1.2; estr[i * 3] = Math.cos(a) * 90; estr[i * 3 + 1] = 12 + Math.sin(e) * 60; estr[i * 3 + 2] = -Math.abs(Math.sin(a)) * 90 - 10; }
+        const estrelas = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(estr, 3)), new T.PointsMaterial({ color: 0xffffff, size: 0.3, fog: false })); scene.add(estrelas);
+
+        /* --- trave com redes e luzinhas --- */
+        const listras = canvasTex(16, 64, (x) => { x.fillStyle = '#fff'; x.fillRect(0, 0, 16, 64); x.fillStyle = '#E02F40'; x.fillRect(0, 0, 16, 16); x.fillRect(0, 32, 16, 16); }); listras.wrapS = listras.wrapT = T.RepeatWrapping; listras.repeat.set(1, 5);
+        const traveMat = new T.MeshStandardMaterial({ map: listras, roughness: .5 });
+        const poste = (x) => { const m = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, GA, 12), traveMat); m.position.set(x, GA / 2, 0); scene.add(m); };
+        poste(-GL); poste(GL); const barra = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, GL * 2 + 0.14, 12), traveMat); barra.rotation.z = Math.PI / 2; barra.position.y = GA; scene.add(barra);
+        function redeGeo(f) { const l = []; f(l); return new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(l, 3)); }
+        const redeMat = new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });
+        const fundo = new T.LineSegments(redeGeo(l => { for (let x = -GL; x <= GL + .01; x += 0.3) l.push(x, 0, 0, x, GA, 0); for (let y = 0; y <= GA + .01; y += 0.3) l.push(-GL, y, 0, GL, y, 0); }), redeMat); fundo.position.z = -PROF; scene.add(fundo);
+        const lados = new T.LineSegments(redeGeo(l => { for (const sx of [-GL, GL]) { for (let z = 0; z >= -PROF - .01; z -= 0.3) l.push(sx, 0, z, sx, GA, z); for (let y = 0; y <= GA + .01; y += 0.3) l.push(sx, y, 0, sx, y, -PROF); }
+            for (let z = 0; z >= -PROF - .01; z -= 0.3) l.push(-GL, GA, z, GL, GA, z); for (let x = -GL; x <= GL + .01; x += 0.3) l.push(x, GA, 0, x, GA, -PROF); }), redeMat); scene.add(lados);
+        let k = 0; for (let t = 0; t <= 1.001; t += 1 / 22) { const p = [[-GL, t * GA], [GL, t * GA]]; for (const [x, y] of p) { const l = new T.Mesh(bolaLuz, luzMat[k++ % 4]); l.position.set(x * 1.0, y, 0.09); scene.add(l); } }
+        for (let t = 0; t <= 1.001; t += 1 / 18) { const l = new T.Mesh(bolaLuz, luzMat[k++ % 4]); l.position.set(-GL + t * GL * 2, GA + 0.09, 0.09); scene.add(l); }
+
+        /* --- bola, sombras, mira --- */
+        const bolaTex = canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#E02F40'; for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { x.beginPath(); x.arc(32 + i * 64 + (j ? 32 : 0), 32 + j * 64, 15, 0, 7); x.fill(); } });
+        const bola = new T.Mesh(new T.SphereGeometry(R, 24, 16), new T.MeshStandardMaterial({ map: bolaTex, roughness: .5 })); scene.add(bola);
+        const sombraTex = canvasTex(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+        const sombra = (s) => { const m = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: sombraTex, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.scale.setScalar(s); m.position.y = 0.02; scene.add(m); return m; };
+        const sBola = sombra(0.5), sJog = sombra(1.5), sGol = sombra(1.5);
+        const mira = new T.Mesh(new T.RingGeometry(0.2, 0.28, 28), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthTest: false })); mira.position.z = 0.15; mira.renderOrder = 9; mira.visible = false; scene.add(mira);
+        const nevePos = new Float32Array(420 * 3); for (let i = 0; i < 420; i++) { nevePos[i * 3] = (Math.random() - .5) * 30; nevePos[i * 3 + 1] = Math.random() * 12; nevePos[i * 3 + 2] = Math.random() * 28 - 6; }
+        const neve = new T.Points(new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(nevePos, 3)), new T.PointsMaterial({ color: 0xffffff, size: 0.09, transparent: true, opacity: .9 })); if (!reduz) scene.add(neve);
+
+        /* --- jogadores (mesmo modelo, esqueleto animado por código) --- */
+        const eixoX = new T.Vector3(1, 0, 0), eixoZ = new T.Vector3(0, 0, 1), qa = new T.Quaternion(), qb = new T.Quaternion(), qc = new T.Quaternion(), va = new T.Vector3(), vb = new T.Vector3();
+        const OSSOS = ['Bone', 'Bone001', 'Bone002', 'Bone003', 'Bone004', 'Bone005', 'Bone006', 'Bone007', 'Bone008', 'Bone009', 'Bone010', 'Bone011', 'Bone012', 'Bone013', 'Bone014', 'Bone015'];
+        function jogador(camisa) {
+            const rig = clone(gltf.scene), osso = {}, rest = {}, rig2 = new T.Group(); rig.updateMatrixWorld(true);
+            rig.traverse(o => { if (o.isBone) osso[o.name] = o; if (o.isMesh) { o.material = o.material.clone(); o.frustumCulled = false; } });
+            const rigidos = []; rig.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) rigidos.push(o); }); rigidos.forEach(m => { osso.Bone001.attach(m); if (camisa) { m.material.map = null; m.material.color.set(camisa); } });
+            OSSOS.forEach(n => { rest[n] = osso[n].quaternion.clone(); });
+            /* gorro de Papai Noel preso ao pescoço */
+            const gorro = new T.Group(), vm = new T.MeshStandardMaterial({ color: 0xd8202f, roughness: .8 }), br = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
+            const cone = new T.Mesh(new T.ConeGeometry(0.22, 0.46, 14), vm); cone.position.set(0, 0.22, 0); cone.rotation.z = 0.18; gorro.add(cone);
+            const aba = new T.Mesh(new T.TorusGeometry(0.22, 0.05, 8, 20), br); aba.rotation.x = Math.PI / 2; gorro.add(aba); const pom = new T.Mesh(new T.SphereGeometry(0.07, 10, 8), br); pom.position.set(-0.08, 0.46, 0); gorro.add(pom);
+            const wp = rig.localToWorld(new T.Vector3(0, 1.9, 0.0)); osso.Bone001.worldToLocal(wp); gorro.position.copy(wp); osso.Bone001.getWorldQuaternion(qa); gorro.quaternion.copy(qa.invert()); osso.Bone001.getWorldScale(va); gorro.scale.setScalar(1 / va.x); osso.Bone001.add(gorro);
+            rig.scale.setScalar(S); rig.position.y = -0.97 * S; rig2.add(rig); const pivo = new T.Group(); pivo.add(rig2); scene.add(pivo);
+            return { pivo, rig, osso, rest };
+        }
+        function rot(P, nome, eixo, ang) {
+            if (!ang) return; const b = P.osso[nome]; b.parent.updateWorldMatrix(true, false); b.parent.getWorldQuaternion(qa); P.rig.getWorldQuaternion(qb); va.copy(eixo).applyQuaternion(qb); qb.setFromAxisAngle(va, ang);
+            const atual = qc.copy(b.quaternion); b.quaternion.copy(qa).invert().multiply(qb).multiply(qa).multiply(atual);
+        }
+        function reset(P) { OSSOS.forEach(n => P.osso[n].quaternion.copy(P.rest[n])); P.pivo.updateMatrixWorld(true); }
+        const D = Math.PI / 180;
+        /* o modelo olha para +z; "frente" é girar em torno de X com sinal negativo; braço direito = lado -x */
+        function posar(P, o) {
+            reset(P); rot(P, 'Bone', eixoX, -(o.incl || 0) * D);
+            rot(P, 'Bone007', eixoZ, (o.bR === undefined ? 72 : o.bR) * D); rot(P, 'Bone003', eixoZ, -(o.bL === undefined ? 72 : o.bL) * D);
+            rot(P, 'Bone007', eixoX, -(o.swR || 0) * D); rot(P, 'Bone003', eixoX, -(o.swL || 0) * D); rot(P, 'Bone008', eixoX, -(o.cot || 20) * D); rot(P, 'Bone004', eixoX, -(o.cot || 20) * D);
+            rot(P, 'Bone011', eixoZ, -(o.abre || 0) * D); rot(P, 'Bone014', eixoZ, (o.abre || 0) * D);
+            rot(P, 'Bone011', eixoX, -(o.fR || 0) * D); rot(P, 'Bone012', eixoX, (o.kR || 0) * D); rot(P, 'Bone014', eixoX, -(o.fL || 0) * D); rot(P, 'Bone015', eixoX, (o.kL || 0) * D);
+            P.pivo.updateMatrixWorld(true);
+        }
+        const kf = (t, a) => { if (t <= a[0][0]) return a[0][1]; for (let i = 1; i < a.length; i++) if (t <= a[i][0]) { const u = (t - a[i - 1][0]) / (a[i][0] - a[i - 1][0]); return a[i - 1][1] + (a[i][1] - a[i - 1][1]) * u * u * (3 - 2 * u); } return a[a.length - 1][1]; };
+        const KR = [[0, 0], [.14, 28], [.28, -22], [.42, 28], [.56, -22], [.7, 24], [.82, -50], [.98, 75], [1.35, 55], [2, 0]], KRk = [[0, 5], [.14, 10], [.28, 50], [.42, 10], [.56, 45], [.7, 15], [.82, 85], [.98, 8], [1.35, 30], [2, 5]],
+            KL = [[0, 0], [.14, -28], [.28, 22], [.42, -28], [.56, 22], [.7, -10], [.98, -10], [2, 0]], KLk = [[0, 5], [.14, 45], [.28, 10], [.42, 45], [.56, 10], [.7, 20], [.98, 20], [2, 5]],
+            INC = [[0, 0], [.82, -5], [.98, 12], [2, 0]], CT = 0.98;
+
+        const cobrador = jogador(null), goleiro = jogador('#ff8a00');
+        cobrador.pivo.rotation.y = Math.PI; cobrador.rig.parent.position.y = 0;
+        const GY = 0.97 * S;   /* altura do quadril: o goleiro gira em torno dele */
+        cobrador.pivo.position.y = GY; goleiro.pivo.position.y = GY;
+
+        /* ===== Estado do jogo ===== */
+        let est = 'parado', rod = 0, gols = 0, resultados = [], t = 0, lancou = false, alvo = null, pot = .6, decidiu = false, tRes = 0, agora = 0, redeBalanco = 0, miraIni = null, camX = 0;
+        const vel = new T.Vector3(), pos = new T.Vector3(), prev = new T.Vector3(), dive = { on: false }, kz0 = 10.9;
+        let fezTrave = false, defendeu = false;
+
+        function pintarPips() {
+            pips.replaceChildren(); for (let i = 0; i < RODADAS; i++) { const s = document.createElement('span'); s.className = 'pen-pip' + (resultados[i] === 'gol' ? ' gol' : resultados[i] ? ' erro' : (est !== 'parado' && est !== 'fim' && i === rod ? ' vez' : ''));
+                s.textContent = resultados[i] === 'gol' ? '✓' : resultados[i] ? '✕' : i + 1; pips.appendChild(s); }
+            elGols.textContent = gols;
+        }
+        function novaRodada() {
+            est = 'mirar'; t = 0; lancou = false; decidiu = false; dive.on = false; fezTrave = false; defendeu = false; redeBalanco = 0;
+            pos.set(0, R, BZ); vel.set(0, 0, 0); bola.position.copy(pos); cobrador.pivo.position.set(-0.11, GY, kz0); goleiro.pivo.position.set(0, GY, 0.55); goleiro.pivo.rotation.set(0, 0, 0);
+            cv.classList.add('mira'); dica.hidden = false; pintarPips(); falar('Cobrança ' + (rod + 1) + ' de ' + RODADAS + '. Arraste até o canto do gol e solte.');
+        }
+        function comecar() {
+            audio(); rod = 0; gols = 0; resultados = []; tela.hidden = true; btnDiv.hidden = true; novaRodada();
+        }
+        function mensagem(tx, gol) { msg.textContent = tx; msg.className = 'pen-msg'; void msg.offsetWidth; msg.className = 'pen-msg on' + (gol ? ' gol' : ''); }
+        function resultado(tipo) {
+            if (est !== 'chute') return; est = 'resultado'; tRes = 0; resultados[rod] = tipo; if (tipo === 'gol') gols++;
+            const M = { gol: ['GOOOL!', 'Gol! Que cobrança.'], defesa: ['DEFENDEU!', 'O goleiro defendeu.'], trave: ['NA TRAVE!', 'Bateu na trave!'], fora: ['PRA FORA!', 'Chutou para fora.'] }[tipo];
+            mensagem(M[0], tipo === 'gol'); falar(M[1] + ' Gols: ' + gols + ' de ' + (rod + 1) + '.'); (SOM[tipo] || SOM.fora)(); if (tipo === 'gol') redeBalanco = 1; pintarPips();
+        }
+        function fim() {
+            est = 'fim'; cv.classList.remove('mira'); dica.hidden = true; let novo = false;
+            if (gols > melhor) { melhor = gols; novo = gols > 0; try { localStorage.setItem(CH, JSON.stringify({ melhor })); } catch (e) {} elRec.textContent = melhor; }
+            tit.textContent = gols + ' de ' + RODADAS + ' gols!'; txt.textContent = (novo ? 'Novo recorde! ' : '') + (gols === RODADAS ? 'Perfeito! Você é craque de Natal!' : gols >= 3 ? 'Que pontaria! Dá para fazer ainda melhor.' : 'Treine mais, o goleiro está de olho!');
+            btn.textContent = 'Jogar de novo'; btn.disabled = false; btn.hidden = false; tela.hidden = false; btnDiv.hidden = gols === 0; SOM.fim(); falar('Fim de jogo. Você fez ' + gols + ' gols.'); pintarPips();
+        }
+
+        /* ===== Chute ===== */
+        function chutar(tx, ty, p) {
+            if (est !== 'mirar') return; audio();
+            const sig = 0.05 + Math.max(0, p - 0.62) * 0.95; alvo = { x: tx + (Math.random() - .5) * 2 * sig, y: Math.max(0.1, ty + (Math.random() - .5) * 2 * sig) }; pot = p;
+            est = 'chute'; t = 0; lancou = false; cv.classList.remove('mira'); dica.hidden = true; mira.visible = false; falar('Força ' + Math.round(p * 100) + '%.');
+        }
+        function lancar() {
+            lancou = true; const h = 12 + 17 * pot, Tv = BZ / h; vel.set(alvo.x / Tv, (alvo.y - R + 0.5 * G * Tv * Tv) / Tv, -h); SOM.chute();
+            const pLer = Math.min(.9, LER_BASE + LER_POR_RODADA * rod), le = Math.random() < pLer; let dx = le ? alvo.x + (Math.random() - .5) * 1.7 : (Math.random() * 6.4 - 3.2);
+            if (Math.random() < 0.07) dx = (Math.random() - .5) * .8; dx = Math.max(-3.3, Math.min(3.3, dx));
+            const alto = le ? alvo.y > 1.35 : Math.random() < .4; Object.assign(dive, { on: true, t: 0, d: 0.1 + Math.random() * .12, dur: 0.42 + Math.random() * .1, dx, alto });
+        }
+
+        /* ===== Física da bola ===== */
+        const cp = new T.Vector3(), nn = new T.Vector3();
+        function contra(a, b, raio, rest, quem) {
+            vb.copy(b).sub(a); const l2 = vb.lengthSq() || 1e-6, u = Math.max(0, Math.min(1, cp.copy(pos).sub(a).dot(vb) / l2)); cp.copy(a).addScaledVector(vb, u); nn.copy(pos).sub(cp); const d = nn.length(), m = raio + R;
+            if (d < m && d > 1e-5) { nn.divideScalar(d); pos.copy(cp).addScaledVector(nn, m); const vn = vel.dot(nn); if (vn < 0) { vel.addScaledVector(nn, -(1 + rest) * vn); return true; } } return false;
+        }
+        const P1 = new T.Vector3(), P2 = new T.Vector3(), W = n => goleiro.osso[n].getWorldPosition(new T.Vector3());
+        function passoBola(dt) {
+            prev.copy(pos); vel.y -= G * dt; vel.multiplyScalar(1 - 0.08 * dt); pos.addScaledVector(vel, dt);
+            if (pos.y < R) { pos.y = R; if (vel.y < -1.2) { vel.y *= -QUIQUE; vel.x *= .9; vel.z *= .9; } else { vel.y = 0; vel.x *= 1 - 1.5 * dt; vel.z *= 1 - 1.5 * dt; } }
+            if (pos.z > -0.3 && pos.z < 0.4) { const hit = contra(P1.set(-GL, 0, 0), P2.set(-GL, GA, 0), .07, .55) | contra(P1.set(GL, 0, 0), P2.set(GL, GA, 0), .07, .55) | contra(P1.set(-GL, GA, 0), P2.set(GL, GA, 0), .07, .55); if (hit) { fezTrave = true; SOM.trave(); } }
+            if (!defendeu && pos.z < 1.6 && pos.z > -1) {
+                const h = W('Bone'), c = W('Bone001'), sR = W('Bone007'), eR = W('Bone008'), mR = W('Bone009'), sL = W('Bone003'), eL = W('Bone004'), mL = W('Bone005'), jR = W('Bone011'), kR = W('Bone012'), jL = W('Bone014'), kL = W('Bone015');
+                const ext = (a, b, l) => b.clone().add(b.clone().sub(a).normalize().multiplyScalar(l)), s = S, cs = [[h, c, .3 * s], [sR, eR, .17 * s], [eR, ext(eR, mR, .35 * s), .17 * s], [sL, eL, .17 * s], [eL, ext(eL, mL, .35 * s), .17 * s], [jR, kR, .17 * s], [kR, ext(jR, kR, .55 * s), .15 * s], [jL, kL, .17 * s], [kL, ext(jL, kL, .55 * s), .15 * s], [W('Bone002'), c, .3 * s]];
+                for (const [a, b, r] of cs) if (contra(a, b, r, .35)) { defendeu = true; vel.x += (Math.random() - .5) * 3; vel.y = Math.abs(vel.y) * .6 + 1; break; }
+                if (defendeu) resultado('defesa');
+            }
+            if (pos.z < 0) {
+                if (prev.z >= 0 && est === 'chute' && !defendeu) { const dentro = Math.abs(pos.x) < GL - R * .5 && pos.y < GA - R * .5; resultado(dentro ? 'gol' : fezTrave ? 'trave' : 'fora'); }
+                if (Math.abs(pos.x) < GL + .2 && pos.z > -PROF - 3) {
+                    if (pos.z < -PROF + R) { pos.z = -PROF + R; vel.z *= -.1; vel.x *= .4; vel.y *= .4; redeBalanco = Math.max(redeBalanco, Math.min(1, Math.abs(vel.z) + .6)); }
+                    if (pos.x > GL - R && pos.z > -PROF) { pos.x = GL - R; vel.x *= -.2; } if (pos.x < -GL + R && pos.z > -PROF) { pos.x = -GL + R; vel.x *= -.2; } if (pos.y > GA - R && pos.x > -GL && pos.x < GL && pos.z > -PROF) { pos.y = GA - R; vel.y = -Math.abs(vel.y) * .2; }
+                    if (pos.z < 0 && pos.y < GA && Math.abs(pos.x) < GL) { const f = Math.exp(-4 * dt); vel.x *= f; vel.z *= f; }
+                }
+            }
+        }
+
+        /* ===== Atualização ===== */
+        function atualizar(dt) {
+            t += dt;
+            if (est === 'mirar' || est === 'parado') { const b = Math.sin(agora * 2) * 2; posar(cobrador, { swR: b, swL: -b, incl: 2 }); }
+            if (est === 'chute') {
+                const u = Math.min(1, t / 0.82), ez = 1 - Math.pow(1 - u, 2); cobrador.pivo.position.z = kz0 - (kz0 - 9.82) * ez;
+                const fR = kf(t, KR), fL = kf(t, KL); posar(cobrador, { fR, kR: kf(t, KRk), fL, kL: kf(t, KLk), swR: fL * .7, swL: fR * .7, incl: kf(t, INC), bR: 72 - (t > .8 ? Math.min(28, (t - .8) * 80) : 0), bL: 72 - (t > .8 ? Math.min(28, (t - .8) * 80) : 0) });
+                if (!lancou && t >= CT) lancar();
+                if (lancou) { const n = 4; for (let i = 0; i < n; i++) passoBola(dt / n); bola.position.copy(pos); bola.rotation.x -= vel.z * dt / R * .5; bola.rotation.z += vel.x * dt / R * .5;
+                    if (est === 'chute' && (t > CT + 3.2 || pos.z < -8)) resultado(fezTrave ? 'trave' : 'fora'); }
+            } else if (est === 'resultado') {
+                tRes += dt; const n = 4; for (let i = 0; i < n; i++) passoBola(dt / n); bola.position.copy(pos); bola.rotation.x -= vel.z * dt / R * .5;
+                posar(cobrador, { fR: kf(t, KR), kR: kf(t, KRk), fL: kf(t, KL), kL: kf(t, KLk), incl: kf(t, INC), swR: 0, swL: 0 });
+                if (tRes > 2.1) { rod++; if (rod >= RODADAS) fim(); else novaRodada(); }
+            }
+            /* goleiro */
+            {
+                const gp = goleiro.pivo; let o;
+                if (dive.on && (est === 'chute' || est === 'resultado')) {
+                    dive.t += dt; const p = Math.max(0, Math.min(1, (dive.t - dive.d) / dive.dur)), e = p * p * (3 - 2 * p), lado = Math.sign(dive.dx) || 1, forca = Math.min(1, Math.abs(dive.dx) / 3);
+                    gp.position.x = dive.dx * e; gp.rotation.z = -lado * (0.25 + 1.0 * forca) * e; gp.position.y = GY + (dive.alto ? .55 : .1) * Math.sin(Math.PI * Math.min(1, p * 1.15)) + (1 - e) * 0;
+                    o = { bR: 60 - 165 * e, bL: 60 - 165 * e, cot: 5, abre: 20 * e, fR: 8 * e, fL: 8 * e };
+                } else { const s = Math.sin(agora * 3.2); gp.position.x = s * 0.18; gp.rotation.z = 0; gp.position.y = GY; o = { bR: 58 + s * 4, bL: 58 - s * 4, cot: 25, abre: 12, fR: 14, kR: 28, fL: 14, kL: 28, incl: 6 }; }
+                posar(goleiro, o);
+            }
+            sBola.position.set(pos.x, 0.02, pos.z); sBola.scale.setScalar(.5 + Math.max(0, pos.y) * .12); sJog.position.set(cobrador.pivo.position.x, .02, cobrador.pivo.position.z); sGol.position.set(goleiro.pivo.position.x, .02, goleiro.pivo.position.z);
+            fundo.position.z = -PROF - redeBalanco * .35 * Math.abs(Math.sin(agora * 14)); redeBalanco = Math.max(0, redeBalanco - dt * 1.1);
+            for (let i = 0; i < 4; i++) luzMat[i].color.setHex(((Math.floor(agora * 2) + i) & 1) ? luzCor[i] : 0x4a4a55);
+            if (!reduz) { const a = neve.geometry.attributes.position; for (let i = 0; i < 420; i++) { let y = a.getY(i) - (0.7 + (i % 5) * .15) * dt; if (y < 0) y = 12; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(agora + i) * .15 * dt); } a.needsUpdate = true; }
+            const seg2 = est === 'chute' || est === 'resultado'; camX += (((seg2 ? pos.x : 0) * .3) - camX) * Math.min(1, dt * 2);
+            cam.position.set(camX, 3.7, camZ - (seg2 ? 0.8 : 0)); cam.lookAt(camX * 1.3, 0.8, 0);
+        }
+
+        /* ===== Tamanho da tela ===== */
+        let camZ = 14; const ray = new T.Raycaster(), plano = new T.Plane(new T.Vector3(0, 0, 1), 0), ponto = new T.Vector3();
+        function medir() { const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); cam.aspect = w / h; camZ = Math.max(15.6, 5.4 / (Math.tan(cam.fov * D / 2) * cam.aspect)); cam.updateProjectionMatrix(); }
+        new ResizeObserver(medir).observe(host); medir();
+
+        /* ===== Controles ===== */
+        function noGol(e) { const r = cv.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height * 2 - 1)), cam); if (!ray.ray.intersectPlane(plano, ponto)) return null; return { x: Math.max(-5.2, Math.min(5.2, ponto.x)), y: Math.max(0.1, Math.min(3.6, ponto.y)) }; }
+        function marcar(a) { if (!a) { mira.visible = false; return; } mira.visible = true; mira.position.x = a.x; mira.position.y = a.y; }
+        cv.addEventListener('pointerdown', e => { if (est !== 'mirar') return; miraIni = { x: e.clientX, y: e.clientY, t: performance.now(), mx: e.clientX, my: e.clientY, ult: performance.now() }; try { cv.setPointerCapture(e.pointerId); } catch (x) {} marcar(noGol(e)); audio(); e.preventDefault(); });
+        cv.addEventListener('pointermove', e => { if (!miraIni) return; miraIni.mx = e.clientX; miraIni.my = e.clientY; marcar(noGol(e)); });
+        cv.addEventListener('pointerup', e => {
+            if (!miraIni) return; const m = miraIni; miraIni = null; const a = noGol(e), d = Math.hypot(e.clientX - m.x, e.clientY - m.y), dtm = Math.max(60, performance.now() - m.t); mira.visible = false; if (!a) return;
+            const v = d / dtm, p = d < 24 ? 0.6 : Math.max(0.42, Math.min(1, 0.42 + (v - 0.35) * 0.5)); chutar(a.x, a.y, p);
+        });
+        cv.addEventListener('pointercancel', () => { miraIni = null; mira.visible = false; });
+        btn.addEventListener('click', comecar);
+        btnSom.addEventListener('click', () => { mudo = !mudo; btnSom.setAttribute('aria-pressed', String(mudo)); btnSom.textContent = mudo ? 'Som: desligado' : 'Som: ligado'; if (!mudo) audio(); });
+        btnDiv.addEventListener('click', () => { const tx = 'Fiz ' + gols + ' de ' + RODADAS + ' gols nos Pênaltis de Natal do Futuros Creators! Consegue me vencer?', url = location.href.split('#')[0] + '#penalti';
+            if (navigator.share) { navigator.share({ text: tx, url }).catch(() => {}); return; } if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tx + ' ' + url).then(() => falar('Placar copiado! É só colar para os amigos.'), () => falar('Tire um print do placar!')); else falar('Tire um print do placar!'); });
+
+        /* ===== Laço ===== */
+        let ult = 0, rodando = false;
+        function quadro(ts) { if (!visivel) { rodando = false; return; } requestAnimationFrame(quadro); const dt = Math.min(0.05, (ts - ult) / 1000 || 0); ult = ts; agora = ts / 1000; atualizar(dt); renderer.render(scene, cam); }
+        loop = () => { if (rodando) return; rodando = true; ult = performance.now(); requestAnimationFrame(quadro); };
+        pos.set(0, R, BZ); bola.position.copy(pos); cobrador.pivo.position.set(-0.11, GY, kz0); goleiro.pivo.position.set(0, GY, 0.55); pintarPips();
+        txt.textContent = 'Você tem ' + RODADAS + ' cobranças. Arraste do chão até o canto do gol e solte. Rápido = forte, mas menos preciso!'; btn.disabled = false;
+        if (visivel) loop();
+    }
 })();
 </script>
 <script>
