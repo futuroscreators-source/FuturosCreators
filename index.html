@@ -2384,7 +2384,7 @@ if (NATAL) document.documentElement.classList.add('natal');
     const sec = $('penalti'); if (!sec) return; sec.hidden = false; if ($('menu-penalti')) $('menu-penalti').hidden = false;
 
     /* ===== Ajustes fáceis ===== */
-    const MODELO = 'modelos/jogador.glb';   /* o modelo 3D (copie o arquivo para esta pasta do site) */
+    const MODELO = 'jogador.glb';   /* o modelo 3D: fica na raiz do site, ao lado do index.html */
     const RODADAS = 5;                      /* quantas cobranças por partida */
     const LER_BASE = 0.28, LER_POR_RODADA = 0.1;  /* chance do goleiro "adivinhar" o canto (sobe a cada rodada) */
     const CH = 'fc_penalti_v1';
@@ -2411,7 +2411,7 @@ if (NATAL) document.documentElement.classList.add('natal');
     new IntersectionObserver(es => { visivel = es[0].isIntersecting; if (visivel && !comecou) { comecou = true; carregar(); } if (visivel && loop) loop(); }, { threshold: 0.05 }).observe(host);
 
     async function acharModelo() {
-        const nome = MODELO.split('/').pop(), cand = [MODELO, '/' + MODELO, nome, '/' + nome, 'models/' + nome, '/models/' + nome, 'assets/' + nome, '/assets/' + nome], falhas = [];
+        const nome = MODELO.split('/').pop(), cand = [MODELO, '/' + MODELO, 'modelos/' + nome, '/modelos/' + nome, 'models/' + nome, '/models/' + nome], falhas = [];
         for (const u of cand) {
             try {
                 const r = await fetch(u, { cache: 'no-cache' });
@@ -2434,7 +2434,7 @@ if (NATAL) document.documentElement.classList.add('natal');
             etapa = 'a montagem do jogo'; montar(THREE, gltf, clone);
         } catch (e) {
             console.error(e);
-            const dica = etapa === 'o three.js' ? 'Não consegui baixar o three.js (cdn.jsdelivr.net). Verifique a internet ou se algum bloqueador está impedindo.' : etapa === 'o modelo 3D' ? 'Não achei o arquivo ' + MODELO.split('/').pop() + ' no site. Ele precisa estar na pasta "modelos" (ao lado do index.html).' : 'Falhou ' + etapa + '.';
+            const dica = etapa === 'o three.js' ? 'Não consegui baixar o three.js (cdn.jsdelivr.net). Verifique a internet ou se algum bloqueador está impedindo.' : etapa === 'o modelo 3D' ? 'Não achei o arquivo ' + MODELO.split('/').pop() + ' no site. Ele precisa estar na raiz do repositório, ao lado do index.html.' : 'Falhou ' + etapa + '.';
             txt.textContent = dica; const d = document.createElement('small'); d.style.cssText = 'display:block;max-width:34em;font-size:.75rem;opacity:.85;white-space:pre-wrap;word-break:break-all'; d.textContent = String(e && e.message || e).slice(0, 600); txt.appendChild(d);
         }
     }
