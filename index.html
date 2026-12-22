@@ -646,6 +646,7 @@ if (NATAL) document.documentElement.classList.add('natal');
 .fb-jogo { position: relative; max-width: 980px; margin: 0 auto; border: 6px solid #fff; border-radius: 22px; overflow: hidden; background: #0a1a3a; touch-action: none; }
 .fb-jogo canvas { display: block; width: 100%; aspect-ratio: 16 / 10; }
 #fb-hud { position: absolute; top: 8px; left: 0; right: 0; text-align: center; color: #fff; font: 400 1.6rem var(--titulo); text-shadow: 2px 2px 0 #000; pointer-events: none; }
+#fb-cam { position: absolute; left: 10px; bottom: 14px; padding: .5em .9em; border: 3px solid var(--tinta); border-radius: 12px; background: #fff; font: 800 .9rem sans-serif; touch-action: none; }
 #fb-chute { position: absolute; right: 14px; bottom: 14px; width: 84px; height: 84px; border-radius: 50%; border: 4px solid var(--tinta); background: #FFC93C; font: 400 1.1rem var(--titulo); touch-action: none; }
 </style>
 <style id="penalti-css">
@@ -859,7 +860,7 @@ if (NATAL) document.documentElement.classList.add('natal');
             <p id="fb-info" role="status"></p><ul id="fb-lista"></ul>
             <button class="botao rosa" id="fb-ini" hidden>Começar partida</button>
         </div>
-        <div class="fb-jogo" id="fb-jogo" hidden><canvas id="fb-cv"></canvas><div id="fb-hud"></div><button id="fb-chute" type="button">CHUTAR</button></div>
+        <div class="fb-jogo" id="fb-jogo" hidden><canvas id="fb-cv"></canvas><div id="fb-hud"></div><button id="fb-cam" type="button">Câmera: atrás</button><button id="fb-chute" type="button">CHUTAR</button></div>
     </div>
 </section>
 <section class="secao escura natal-penalti" id="penalti" hidden>
@@ -2891,7 +2892,7 @@ if (NATAL) document.documentElement.classList.add('natal');
     const eu0 = (() => { try { return JSON.parse(localStorage.getItem('fc_cesta_eu')) || {}; } catch (e) { return {}; } })();
     $('fb-nome').value = eu0.nome || '';
     let T, gltf, clone, sb, ch, montado = null, id = Array.from(crypto.getRandomValues(new Uint8Array(4)), b => b.toString(16).padStart(2, '0')).join('');
-    let host = false, n = 5, hum = [], slots = [], P = [], ball = { x: 0, z: 0, vx: 0, vz: 0 }, placar = [0, 0], tempo = 180, fase = 'jogo', pausa = 0, msg = '', jogando = false, eu = -1, ultSt = 0;
+    let host = false, modo = 0, n = 5, hum = [], slots = [], P = [], ball = { x: 0, z: 0, vx: 0, vz: 0 }, placar = [0, 0], tempo = 180, fase = 'jogo', pausa = 0, msg = '', jogando = false, eu = -1, ultSt = 0;
     const view = { b: [0, 0], p: [], s: [0, 0], c: 180, m: '' }, inp = { x: 0, z: 0, k: false }, teclas = {}, r2 = v => Math.round(v * 50) / 50;
     const info = t => { $('fb-info').textContent = t; };
     const enviar = o => ch && ch.send({ type: 'broadcast', event: 'm', payload: o });
@@ -2964,9 +2965,13 @@ if (NATAL) document.documentElement.classList.add('natal');
             P.pivo.updateMatrixWorld(true);
         }
         let V = [];
+        const vA = new T.Vector3(), vB = new T.Vector3(), alvo = new T.Vector3(0, 0, 3);
+        const etiqueta = pivo => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const tex = new T.CanvasTexture(c), sp = new T.Sprite(new T.SpriteMaterial({ map: tex, depthTest: false, transparent: true })); sp.scale.set(3.6, 0.9, 1); sp.position.y = 1.55; sp.renderOrder = 9; pivo.add(sp); return { c, tex, k: null }; };
+        const nomes = () => V.forEach((v, i) => { const h = hum.find(x => x.id && x.id === slots[i]), nome = h ? h.nome : 'Robô', cor = i === eu ? '#FFE27A' : '#fff'; if (v.lab.k === nome + cor) return; v.lab.k = nome + cor; const g = v.lab.c.getContext('2d'); g.clearRect(0, 0, 256, 64); g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, 8, 256, 48); g.font = '700 30px sans-serif'; g.textAlign = 'center'; g.fillStyle = cor; g.fillText(nome, 128, 44); v.lab.tex.needsUpdate = true; });
+        montado.nomes = nomes;
         montado.criar = cnt => {
             V.forEach(v => scene.remove(v.J.pivo)); V = [];
-            for (let i = 0; i < cnt; i++) { const t = i < n ? 0 : 1, J = jogador(COR[t]); V.push({ J, x: 0, z: 0, r: t ? -1.57 : 1.57, ph: 0 }); }
+            for (let i = 0; i < cnt; i++) { const t = i < n ? 0 : 1, J = jogador(COR[t]); V.push({ J, x: 0, z: 0, r: t ? -1.57 : 1.57, ph: 0, lab: etiqueta(J.pivo) }); } nomes();
         };
         let last = 0, tHud = '';
         function quadro(t) {
@@ -2987,6 +2992,10 @@ if (NATAL) document.documentElement.classList.add('natal');
             anel.visible = eu >= 0; bola.position.x += (view.b[0] - bola.position.x) * Math.min(1, dt * 14); bola.position.z += (view.b[1] - bola.position.z) * Math.min(1, dt * 14); bola.position.y = 0.35;
             const tx = view.s[0] + ' x ' + view.s[1] + '  ·  ' + Math.floor(view.c / 60) + ':' + String(view.c % 60).padStart(2, '0') + (view.m ? '  ·  ' + view.m : '') + (eu >= 0 ? '  ·  Você: ' + NOME[eu < n ? 0 : 1] : '');
             if (tx !== tHud) { tHud = tx; $('fb-hud').textContent = tx; }
+            const cmod = eu >= 0 && V[eu] ? modo : 2, sg2 = eu < n ? 1 : -1, me = V[eu], k2 = Math.min(1, dt * 6), fov = cmod === 1 ? 75 : 50;
+            V.forEach((q, i) => { q.J.pivo.visible = !(cmod === 1 && i === eu); });
+            if (cmod === 2) { vA.set(0, 34, 30); vB.set(0, 0, 3); } else if (cmod === 0) { vA.set(me.x - sg2 * 7, 4.5, me.z); vB.set(me.x + sg2 * 8, 0.5, me.z); } else { vA.set(me.x + sg2 * 0.3, 1.75, me.z); vB.set(me.x + sg2 * 12, 1.1, me.z); }
+            cam.position.lerp(vA, k2); alvo.lerp(vB, k2); if (cam.fov !== fov) { cam.fov = fov; cam.updateProjectionMatrix(); } cam.lookAt(alvo);
             renderer.render(scene, cam);
         }
         requestAnimationFrame(quadro);
@@ -2995,13 +3004,16 @@ if (NATAL) document.documentElement.classList.add('natal');
     let tq = null, vt = { x: 0, z: 0 }, ultIn = '', tIn = 0;
     addEventListener('keydown', e => { if (!jogando) return; teclas[e.key] = true; if (e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault(); });
     addEventListener('keyup', e => { teclas[e.key] = false; });
-    const cvv = $('fb-jogo'); cvv.addEventListener('pointerdown', e => { if (e.target.id === 'fb-chute') return; tq = { x: e.clientX, y: e.clientY }; });
+    const cvv = $('fb-jogo'); cvv.addEventListener('pointerdown', e => { if (e.target.tagName === 'BUTTON') return; tq = { x: e.clientX, y: e.clientY }; });
     addEventListener('pointermove', e => { if (!tq) return; vt = { x: Math.max(-1, Math.min(1, (e.clientX - tq.x) / 50)), z: Math.max(-1, Math.min(1, (e.clientY - tq.y) / 50)) }; });
     addEventListener('pointerup', () => { tq = null; vt = { x: 0, z: 0 }; inp.tk = false; });
+    function rotCam() { $('fb-cam').textContent = ['Câmera: atrás', 'Câmera: olhos', 'Câmera: campo'][modo]; }
+    $('fb-cam').addEventListener('click', () => { modo = (modo + 1) % 3; rotCam(); });
+    addEventListener('keydown', e => { if (jogando && e.key === 'c') { modo = (modo + 1) % 3; rotCam(); } });
     $('fb-chute').addEventListener('pointerdown', () => { inp.tk = true; });
     function lerEntrada(t) {
         let x = (teclas.ArrowRight || teclas.d ? 1 : 0) - (teclas.ArrowLeft || teclas.a ? 1 : 0) + vt.x, z = (teclas.ArrowDown || teclas.s ? 1 : 0) - (teclas.ArrowUp || teclas.w ? 1 : 0) + vt.z, m = Math.hypot(x, z);
-        if (m > 1) { x /= m; z /= m; } inp.x = x; inp.z = z; inp.k = !!(teclas[' '] || inp.tk);
+        if (m > 1) { x /= m; z /= m; } if (eu >= 0 && modo < 2) { const sg = eu < n ? 1 : -1, ox = x; x = -sg * z; z = sg * ox; } inp.x = x; inp.z = z; inp.k = !!(teclas[' '] || inp.tk);
         if (host) { if (P[eu]) P[eu].in = { x, z, k: inp.k }; return; }
         const o = JSON.stringify([r2(x), r2(z), inp.k]); if (o !== ultIn || t - tIn > 250) { ultIn = o; tIn = t; enviar({ t: 'in', id, x: r2(x), z: r2(z), k: inp.k }); }
     }
@@ -3047,7 +3059,7 @@ if (NATAL) document.documentElement.classList.add('natal');
     function avisarLobby(run) { enviar({ t: 'lob', h: hum, n, run }); }
     function atribuir(h) { const t = hum.filter(x => x.time === 0).length <= hum.filter(x => x.time === 1).length ? 0 : 1; if (hum.filter(x => x.time === t).length >= n) return false; h.time = t; hum.push(h); return true; }
     function iniciar(go) {
-        n = go.n; slots = go.s; eu = slots.indexOf(id); montado.criar(2 * n); jogando = true; $('fb-lobby').hidden = true; $('fb-jogo').hidden = false;
+        n = go.n; slots = go.s; eu = slots.indexOf(id); montado.criar(2 * n); modo = eu >= 0 ? 0 : 2; rotCam(); jogando = true; $('fb-lobby').hidden = true; $('fb-jogo').hidden = false;
     }
     function ouvir(pl) {
         if (pl.t === 'hi' && host) {
@@ -3056,8 +3068,8 @@ if (NATAL) document.documentElement.classList.add('natal');
             if (jogando) { const p = P.find(q => q.team === h.time && !q.id && q.i) || P.find(q => q.team === h.time && !q.id); if (p && !slots.includes(h.id)) { p.id = h.id; slots[p.team * n + p.i] = h.id; enviar({ t: 'go', n, s: slots }); } }
             avisarLobby(jogando); pintar();
         } else if (pl.t === 'in' && host) { const p = P.find(q => q.id === pl.id); if (p) p.in = { x: pl.x, z: pl.z, k: pl.k }; }
-        else if (pl.t === 'lob' && !host) { hum = pl.h; n = pl.n; ouvirLobby = true; info('Na sala ' + $('fb-cod').value.toUpperCase() + '. Esperando o criador começar.'); if (!pl.run && jogando) { jogando = false; $('fb-jogo').hidden = true; $('fb-lobby').hidden = false; } pintar(); }
-        else if (pl.t === 'go' && !host) { if (!jogando || pl.n !== n) iniciar(pl); else { slots = pl.s; eu = slots.indexOf(id); } }
+        else if (pl.t === 'lob' && !host) { hum = pl.h; n = pl.n; ouvirLobby = true; info('Na sala ' + $('fb-cod').value.toUpperCase() + '. Esperando o criador começar.'); if (!pl.run && jogando) { jogando = false; $('fb-jogo').hidden = true; $('fb-lobby').hidden = false; } if (jogando && montado.nomes) montado.nomes(); pintar(); }
+        else if (pl.t === 'go' && !host) { if (!jogando || pl.n !== n) iniciar(pl); else { slots = pl.s; eu = slots.indexOf(id); if (montado.nomes) montado.nomes(); } }
         else if (pl.t === 'st' && !host) { Object.assign(view, pl); }
     }
     let ouvirLobby = false;
