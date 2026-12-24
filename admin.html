@@ -225,6 +225,7 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
             <button type="button" role="tab" data-aba="stats" id="aba-stats" hidden>Estatísticas</button>
             <button type="button" role="tab" data-aba="beta" id="aba-beta" hidden>Beta</button>
             <button type="button" role="tab" data-aba="live" id="aba-live" hidden>Live</button>
+            <button type="button" role="tab" data-aba="site" id="aba-site" hidden>Site</button>
             <button type="button" role="tab" data-aba="admins" id="aba-admins" hidden>Admins</button>
             <button type="button" role="tab" data-aba="conta">Minha conta</button>
         </div>
@@ -553,6 +554,26 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
             </div>
         </section>
 
+        <section id="tab-site" hidden>
+            <h2>Site: aviso, inscrições e manutenção</h2>
+            <p>Só líderes veem esta aba. O que você salvar aqui vale para o site inteiro e aparece sozinho em até 1 minuto, sem precisar mexer em arquivo.</p>
+            <form class="form-caixa" id="form-site" novalidate>
+                <div class="inteira"><h3>Aviso no topo do site</h3></div>
+                <div class="marcas inteira"><label><input type="checkbox" id="s-aviso"> Mostrar o aviso no topo (Feliz Natal, férias...)</label></div>
+                <div class="inteira"><label for="s-at">Título</label><input id="s-at" type="text" maxlength="80" autocomplete="off"></div>
+                <div class="inteira"><label for="s-ax">Mensagem</label><input id="s-ax" type="text" maxlength="300" autocomplete="off"></div>
+                <div class="inteira"><h3>Inscrições</h3></div>
+                <div class="marcas inteira"><label><input type="checkbox" id="s-insc"> Inscrições abertas</label></div>
+                <div class="inteira"><label for="s-im">Mensagem quando estiverem fechadas</label><input id="s-im" type="text" maxlength="300" autocomplete="off"></div>
+                <div class="inteira"><h3>Manutenção</h3></div>
+                <div class="marcas inteira"><label><input type="checkbox" id="s-manu"> Site em manutenção (cobre o site inteiro para quem visita)</label></div>
+                <div class="inteira"><label for="s-mt">Título da manutenção <small>vazio = o título padrão</small></label><input id="s-mt" type="text" maxlength="120" autocomplete="off"></div>
+                <div class="inteira"><label for="s-mx">Mensagem da manutenção <small>vazio = a mensagem padrão</small></label><input id="s-mx" type="text" maxlength="300" autocomplete="off"></div>
+                <div class="btns inteira"><button type="submit" class="rosa" id="s-salvar">Salvar</button></div>
+            </form>
+            <p class="nota" id="s-msg" role="status"></p>
+        </section>
+
         <section id="tab-admins" hidden>
             <h2>Admins</h2>
             <p>Só o líder cria contas. Anote a senha e passe para a pessoa; ela pode trocar em "Minha conta".</p>
@@ -695,7 +716,7 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
     function abrirPainel() {
         ping().then(function () {
             $('#tela-login').hidden = true; $('#tela-painel').hidden = false;
-            $('#aba-admins').hidden = !S.lider; $('#aba-stats').hidden = !S.lider; $('#aba-beta').hidden = !S.lider; $('#aba-live').hidden = !S.lider;
+            $('#aba-admins').hidden = !S.lider; $('#aba-stats').hidden = !S.lider; $('#aba-beta').hidden = !S.lider; $('#aba-live').hidden = !S.lider; $('#aba-site').hidden = !S.lider;
             atualizarTudo();
             clearInterval(S.timer);
             S.timer = setInterval(function () { ping().then(atualizarTudo).catch(function () {}); }, 25000);
@@ -707,8 +728,8 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
     function ping() {
         return chamar('admin_ping').then(function (r) {
             S.usuario = r.usuario; S.lider = !!r.lider; S.online = r.online || [];
-            $('#aba-stats').hidden = !S.lider; $('#aba-beta').hidden = !S.lider; $('#aba-live').hidden = !S.lider;
-            if (!S.lider && (S.aba === 'stats' || S.aba === 'beta' || S.aba === 'live')) abrirAba('inscricoes');
+            $('#aba-stats').hidden = !S.lider; $('#aba-beta').hidden = !S.lider; $('#aba-live').hidden = !S.lider; $('#aba-site').hidden = !S.lider;
+            if (!S.lider && (S.aba === 'stats' || S.aba === 'beta' || S.aba === 'live' || S.aba === 'site')) abrirAba('inscricoes');
             $('#eu-nome').textContent = S.usuario;
             $('#eu-lider').hidden = !S.lider;
             $('#online-texto').textContent = 'Admins online: ' + S.online.length + (S.online.length ? ' (' + S.online.join(', ') + ')' : '');
@@ -723,15 +744,16 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
         b.addEventListener('click', function () { abrirAba(b.dataset.aba); });
     });
     function abrirAba(nome) {
-        if ((nome === 'stats' || nome === 'beta' || nome === 'live') && !S.lider) nome = 'inscricoes';
+        if ((nome === 'stats' || nome === 'beta' || nome === 'live' || nome === 'site') && !S.lider) nome = 'inscricoes';
         S.aba = nome;
         if (nome === 'pngs' && !S.pngsCarregados) carregarPngs();
         if (nome === 'stats') carregarStats();
         if (nome === 'beta') carregarBeta();
         if (nome === 'live') carregarLive();
+        if (nome === 'site') carregarSite();
         if (nome === 'quests') carregarQuests();
         if (nome === 'comunidade') carregarComunidade();
-        ['inscricoes', 'videos', 'noticias', 'equipe', 'pngs', 'festas', 'destaque', 'quests', 'chat', 'feedbacks', 'comunidade', 'stats', 'beta', 'live', 'admins', 'conta'].forEach(function (a) {
+        ['inscricoes', 'videos', 'noticias', 'equipe', 'pngs', 'festas', 'destaque', 'quests', 'chat', 'feedbacks', 'comunidade', 'stats', 'beta', 'live', 'site', 'admins', 'conta'].forEach(function (a) {
             var sec = $('#tab-' + a); if (sec) sec.hidden = a !== nome;
             var bt = $('.abas button[data-aba="' + a + '"]'); if (bt) bt.classList.toggle('ativa', a === nome);
         });
@@ -1939,6 +1961,32 @@ input[type=date]::-webkit-date-and-time-value { text-align: left; min-height: 1.
         $('#l-capa-x').hidden = !enviada;
         info.textContent = enviada ? 'Usando a capa enviada.' : (id ? 'Usando a capa do YouTube (pega sozinha do link da live).' : 'Sem capa: o site mostra o fundo escuro com o dia e a hora.');
     }
+    /* ---------- Site: aviso do topo, inscrições e manutenção ---------- */
+    function carregarSite() {
+        var m = $('#s-msg'); m.textContent = '';
+        return FC.rpc('publico_site').then(function (c) {
+            c = c || {};
+            $('#s-aviso').checked = c.aviso_ativo !== false; $('#s-at').value = c.aviso_titulo || ''; $('#s-ax').value = c.aviso_texto || '';
+            $('#s-insc').checked = !!c.insc_abertas; $('#s-im').value = c.insc_msg || '';
+            $('#s-manu').checked = !!c.manutencao; $('#s-mt').value = c.manu_titulo || ''; $('#s-mx').value = c.manu_texto || '';
+        }).catch(function (e) { m.textContent = (e.message || '') + ' Rode o arquivo site.sql no Supabase e recarregue.'; });
+    }
+    $('#form-site').addEventListener('submit', function (ev) {
+        ev.preventDefault(); var m = $('#s-msg'); m.textContent = '';
+        var cfg = {
+            aviso_ativo: $('#s-aviso').checked, aviso_titulo: $('#s-at').value.trim(), aviso_texto: $('#s-ax').value.trim(),
+            insc_abertas: $('#s-insc').checked, insc_msg: $('#s-im').value.trim(),
+            manutencao: $('#s-manu').checked, manu_titulo: $('#s-mt').value.trim(), manu_texto: $('#s-mx').value.trim()
+        };
+        if (!cfg.insc_abertas && cfg.insc_msg.length < 5) { m.textContent = 'Escreva a mensagem que aparece quando as inscrições estão fechadas.'; return; }
+        if (cfg.aviso_ativo && cfg.aviso_titulo.length < 2) { m.textContent = 'Escreva o título do aviso, ou desmarque "Mostrar o aviso".'; return; }
+        if (cfg.manutencao && !window.confirm('Ligar a manutenção cobre o site inteiro para quem visita. Quer mesmo ligar?')) return;
+        var b = $('#s-salvar'); b.disabled = true;
+        chamar('admin_site_salvar', { p_cfg: cfg }).then(function () { m.textContent = 'Salvo. O site atualiza sozinho em até 1 minuto.'; })
+            .catch(function (e) { m.textContent = e.message + ' (Se disser que o banco não foi preparado, rode o site.sql no Supabase.)'; })
+            .then(function () { b.disabled = false; });
+    });
+
     function carregarLive() {
         return chamar('admin_live_obter').then(function (r) { S.live = r || {}; preencherLive(); }).catch(function (e) {
             $('#l-estado-txt').textContent = 'Não consegui carregar a live'; $('#l-estado-desc').textContent = (e.message || '') + ' Rode o arquivo live.sql no Supabase e recarregue.';
