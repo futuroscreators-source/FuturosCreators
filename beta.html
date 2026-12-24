@@ -264,6 +264,17 @@ a { color: inherit; }
 </script>
 <!-- MANUTENCAO:FIM -->
 
+<div id="cartao-tela" hidden role="dialog" aria-modal="true" aria-label="Cartão do seu resultado">
+    <div class="cartao-caixa">
+        <img id="cartao-img" alt="Cartão com o seu resultado do beta">
+        <div class="botoes-res">
+            <button type="button" class="botao rosa" id="cartao-enviar" hidden>Compartilhar</button>
+            <button type="button" class="botao claro" id="cartao-baixar">Baixar imagem</button>
+            <button type="button" class="botao claro" id="cartao-fechar">Fechar</button>
+        </div>
+    </div>
+</div>
+
 
 <header class="fb-topo">
     <nav class="menu" aria-label="Principal">
@@ -666,15 +677,6 @@ a { color: inherit; }
     ];
     var OUTROS = { k: 'outros', nome: 'Gameplay / outros' };
     var NOME = {}; CATS.concat([OUTROS]).forEach(function (c) { NOME[c.k] = c.nome; });
-    var IDEIAS = {
-        esquete: [['POV: você é o novo aluno no PK XD', 'Comece já na confusão, com a reação do personagem nos 2 primeiros segundos.'], ['Quando seu amigo some e volta com skin nova', 'Abra com o personagem chegando e o amigo irreconhecível.'], ['Minha vida no PK XD em 30 segundos', '3 cenas rápidas e um final engraçado.']],
-        tutorial: [['3 truques que ninguém te contou no PK XD', 'Diga o resultado logo de cara: "com isso você faz X em 10 segundos".'], ['Como conseguir o item mais pedido do momento', 'Mostre o item pronto primeiro e só depois ensine.'], ['Erros que todo iniciante comete', 'Pergunte direto: "você também faz isso?".']],
-        novidade: [['Chegou novidade no PK XD! O que mudou', 'Mostre a melhor mudança no primeiro segundo.'], ['Testei o novo evento: vale a pena?', 'Comece com a sua nota e prove depois.'], ['A atualização inteira em 30 segundos', 'Corte rápido, uma novidade a cada 5 segundos.']],
-        desafio: [['Desafio: 24 horas num lugar só do PK XD', 'Mostre a regra em 3 segundos e já comece.'], ['Tentei zerar sem gastar moedas', 'Comece pelo momento mais difícil.'], ['Eu vs meu amigo: quem faz o melhor visual?', 'Mostre os dois visuais lado a lado e peça o voto.']],
-        meme: [['O meme do momento versão PK XD', 'Use o som em alta e encaixe seu personagem na cena.'], ['Os fails mais engraçados do PK XD', 'Abra com o melhor fail, não com o menor.'], ['Quando você tenta uma coisa e dá tudo errado', 'Mostre o erro cedo e deixe o final surpreender.']],
-        trend: [['A trend da semana com o seu personagem', 'Entre no ritmo do som já no primeiro segundo.'], ['Dancinha do momento no PK XD', 'Plano fixo, personagem centralizado e corte no refrão.'], ['Reagindo ao som viral com a minha skin favorita', 'Comece pela reação mais exagerada.']],
-        outros: [['Meu melhor momento no PK XD hoje', 'Comece pelo clímax e conte como chegou lá.'], ['Mostrando minha casa nova no PK XD', 'Revele o cômodo mais bonito nos 3 primeiros segundos.'], ['Tour pelo meu personagem', 'Um detalhe novo a cada 3 segundos.']]
-    };
     function classificar(t) {
         for (var i = 0; i < CATS.length; i++) if (CATS[i].re.test(t || '')) return CATS[i];
         return OUTROS;
@@ -691,7 +693,6 @@ a { color: inherit; }
         return { arr: arr, mapa: g, n: n, media: n ? soma / n : 0 };
     }
     function vezes(x) { return x.toFixed(1).replace('.', ',') + 'x'; }
-    function sortear(arr, q) { return arr.slice().sort(function () { return Math.random() - .5; }).slice(0, q); }
     function analisar(lista, falta, curto) {
         var a = agrupar(lista), dicas = [], foco = [], teste = [];
         if (a.n < 4) {
@@ -723,10 +724,7 @@ a { color: inherit; }
                 else if (mc && ml && ml / mc >= 1.4) dicas.push('Seus Shorts com mais de 30 segundos rendem ' + vezes(ml / mc) + ' mais que os mais curtos. Vale caprichar na história.');
             }
         }
-        var ideias = [];
-        foco.forEach(function (k) { sortear(IDEIAS[k], 2).forEach(function (i) { ideias.push({ k: k, t: i[0], g: i[1] }); }); });
-        teste.forEach(function (k) { sortear(IDEIAS[k], 1).forEach(function (i) { ideias.push({ k: k, t: i[0], g: i[1] }); }); });
-        return { a: a, dicas: dicas, ideias: ideias.slice(0, 4) };
+        return { a: a, dicas: dicas };
     }
     function renderPool(corpo, titulo, lista, falta, curto) {
         if (!lista || !lista.length) return false;
@@ -744,23 +742,6 @@ a { color: inherit; }
             tl.appendChild(li);
         });
         corpo.appendChild(tl);
-        if (r.ideias.length) {
-            corpo.appendChild(criar('h4', 'sub-dicas menor', 'Ideias prontas'));
-            var il = criar('ul', 'dicas ideias');
-            r.ideias.forEach(function (i) {
-                var li = criar('li'), t = criar('div');
-                t.appendChild(criar('strong', null, i.t));
-                li.appendChild(t);
-                var b = criar('button', 'botao claro', 'Copiar'); b.type = 'button';
-                b.addEventListener('click', function () {
-                    try { navigator.clipboard.writeText(i.t + ' | Gancho: ' + i.g).then(function () { b.textContent = 'Copiado!'; }); } catch (e) {}
-                });
-                li.appendChild(b);
-                li.appendChild(criar('small', null, 'Gancho: ' + i.g));
-                il.appendChild(li);
-            });
-            corpo.appendChild(il);
-        }
         return true;
     }
     function dicas(r) {
@@ -858,15 +839,5 @@ a { color: inherit; }
     $('#tentar').addEventListener('click', function () { vista('inicio'); });
 })();
 </script>
-<div id="cartao-tela" hidden role="dialog" aria-modal="true" aria-label="Cartão do seu resultado">
-    <div class="cartao-caixa">
-        <img id="cartao-img" alt="Cartão com o seu resultado do beta">
-        <div class="botoes-res">
-            <button type="button" class="botao rosa" id="cartao-enviar" hidden>Compartilhar</button>
-            <button type="button" class="botao claro" id="cartao-baixar">Baixar imagem</button>
-            <button type="button" class="botao claro" id="cartao-fechar">Fechar</button>
-        </div>
-    </div>
-</div>
 </body>
 </html>
