@@ -218,6 +218,13 @@ a { color: inherit; }
 .sub-dicas.menor { margin-top: 14px; font-size: 1.05rem; }
 </style>
 <!-- MANUTENCAO:CSS -->
+<style id="cartao-css">
+#cartao-tela { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; overflow: auto; background: rgba(23,16,31,.8); }
+#cartao-tela[hidden] { display: none; }
+.cartao-caixa { max-width: 520px; width: 100%; padding: 16px; text-align: center; background: var(--papel); border: 4px solid var(--tinta); border-radius: 18px; }
+.cartao-caixa img { display: block; max-width: 100%; max-height: 62vh; margin: 0 auto; border: 4px solid var(--tinta); border-radius: 14px; }
+.cartao-caixa .botoes-res { justify-content: center; }
+</style>
 <style id="manutencao-css">
 #manutencao { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; padding: 20px; overflow: auto;
     background: var(--uva, #2B0A57); color: var(--tinta, #17101F); font-family: var(--texto, 'Nunito', system-ui, sans-serif); }
@@ -372,6 +379,7 @@ a { color: inherit; }
                 <p class="res-nota">Acesso à sua conta já encerrado.</p>
                 <p class="ranking-ok" id="ranking-aviso" hidden></p>
                 <div class="botoes-res">
+                    <button type="button" class="botao rosa" id="compartilhar">Compartilhar resultado</button>
                     <button type="button" class="botao claro" id="de-novo">Calcular de novo</button>
                     <a class="botao rosa" href="./">Voltar ao site</a>
                 </div>
@@ -766,7 +774,9 @@ a { color: inherit; }
         }
         bloco.hidden = !ok;
     }
+    var ULT = null;
     function mostrar(r) {
+        ULT = r;
         $('#res-canal').textContent = (r.canal && r.canal.titulo) || 'Seu canal';
         $('#res-periodo').textContent = 'Vídeos de ' + r.periodo.rotulo;
         var foto = $('#res-foto');
@@ -787,9 +797,76 @@ a { color: inherit; }
         try { dicas(r); } catch (e) { $('#bloco-dicas').hidden = true; }
         vista('resultado');
     }
+    /* ---- compartilhar: o site desenha uma imagem (cartão) com o resultado ---- */
+    var ARQ = null;
+    function rr(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+    function ajusta(c, txt, w, px, fam) { c.font = '400 ' + px + 'px ' + fam; while (px > 24 && c.measureText(txt).width > w) { px -= 2; c.font = '400 ' + px + 'px ' + fam; } }
+    function fotoCarregar(url) {
+        return new Promise(function (ok) {
+            if (!/^https:\/\//.test(url || '')) { ok(null); return; }
+            var im = new Image(); im.crossOrigin = 'anonymous'; im.referrerPolicy = 'no-referrer';
+            im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = url; setTimeout(function () { ok(null); }, 6000);
+        });
+    }
+    function gerarCartao(r) {
+        var F = "'Lilita One','Trebuchet MS',sans-serif", N = "'Nunito','Trebuchet MS',sans-serif";
+        var fontes = (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load('40px "Lilita One"'), document.fonts.load('800 30px "Nunito"')]).catch(function () {}) : Promise.resolve();
+        return Promise.all([fontes, fotoCarregar(r.canal && r.canal.foto)]).then(function (res) {
+            var im = res[1], cv = document.createElement('canvas'), W = 1080, H = 1350; cv.width = W; cv.height = H;
+            var c = cv.getContext('2d'), nome = (r.canal && r.canal.titulo) || 'Seu canal';
+            var g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2B0A57'); g.addColorStop(1, '#FF4FA3'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+            c.lineWidth = 8; c.strokeStyle = '#17101F';
+            c.fillStyle = '#FFC93C'; rr(c, 60, 50, 960, 90, 45); c.fill(); c.stroke();
+            c.fillStyle = '#17101F'; c.textAlign = 'center'; c.font = '400 46px ' + F; c.fillText('FUTUROS CREATORS · BETA', W / 2, 112);
+            c.fillStyle = '#FFF6DD'; rr(c, 60, 180, 960, 1040, 44); c.fill(); c.stroke();
+            c.save(); c.beginPath(); c.arc(180, 330, 90, 0, 7); c.clip();
+            if (im) { var l = Math.min(im.naturalWidth, im.naturalHeight); c.drawImage(im, (im.naturalWidth - l) / 2, (im.naturalHeight - l) / 2, l, l, 90, 240, 180, 180); }
+            else { c.fillStyle = '#FF4FA3'; c.fillRect(90, 240, 180, 180); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '400 100px ' + F; c.fillText(nome.charAt(0).toUpperCase(), 180, 365); }
+            c.restore(); c.beginPath(); c.arc(180, 330, 90, 0, 7); c.stroke();
+            c.textAlign = 'left'; c.fillStyle = '#17101F'; ajusta(c, nome, 680, 64, F); c.fillText(nome, 300, 325);
+            c.font = '800 34px ' + N; c.fillText('Vídeos de ' + r.periodo.rotulo, 300, 380);
+            function bloco(y, titulo, d, meta) {
+                c.lineWidth = 6; c.fillStyle = '#fff'; rr(c, 100, y, 880, 330, 28); c.fill(); c.stroke();
+                c.textAlign = 'left'; c.fillStyle = '#17101F'; c.font = '800 34px ' + N; c.fillText(titulo, 130, y + 58);
+                if (meta) { c.textAlign = 'right'; c.fillStyle = d.bateu ? '#0F8A4B' : '#B3541E'; c.font = '800 32px ' + N; c.fillText(d.bateu ? 'Meta batida!' : (d.falta ? 'Faltam ' + nf(d.falta) : ''), 950, y + 58); }
+                c.textAlign = 'left'; c.fillStyle = '#17101F'; c.font = '400 88px ' + F; c.fillText(meta ? nf(d.total) + ' de ' + d.meta : nf(d.total), 130, y + 160);
+                if (meta) { c.fillStyle = '#E8E0F0'; rr(c, 130, y + 185, 820, 30, 15); c.fill(); var p = Math.min(1, d.total / d.meta); if (p > 0) { c.fillStyle = d.bateu ? '#2FBF71' : '#FFC93C'; rr(c, 130, y + 185, Math.max(30, 820 * p), 30, 15); c.fill(); } }
+                c.fillStyle = '#5b4a6e'; c.font = '700 28px ' + N; c.fillText('Média de views', 130, y + 262); c.fillText('Total de views', 560, y + 262);
+                c.fillStyle = '#17101F'; c.font = '400 56px ' + F; c.fillText(nf(d.media, 1), 130, y + 315); c.fillText(nf(d.soma), 560, y + 315);
+            }
+            if (r.plataforma === 'tiktok') bloco(440, 'Vídeos no mês', r.videos, false);
+            else { bloco(440, 'Shorts no mês', r.shorts, true); bloco(800, 'Vídeos longos no mês', r.longos, true); }
+            c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '400 40px ' + F; c.fillText(location.host || 'futuroscreators.site', W / 2, 1290);
+            return new Promise(function (ok, no) { cv.toBlob(function (b) { b ? ok(b) : no(new Error('Não consegui gerar a imagem.')); }, 'image/png'); });
+        });
+    }
+    var tela = $('#cartao-tela'), cimg = $('#cartao-img');
+    $('#compartilhar').addEventListener('click', function () {
+        var b = this, txt = b.textContent; if (!ULT) return; b.disabled = true; b.textContent = 'Gerando...';
+        gerarCartao(ULT).then(function (blob) {
+            if (cimg.dataset.u) URL.revokeObjectURL(cimg.dataset.u);
+            cimg.dataset.u = URL.createObjectURL(blob); cimg.src = cimg.dataset.u;
+            ARQ = new File([blob], 'meu-resultado-futuros-creators.png', { type: 'image/png' });
+            $('#cartao-enviar').hidden = !(navigator.canShare && navigator.canShare({ files: [ARQ] })); tela.hidden = false;
+        }).catch(function (e) { alert(e.message || 'Não consegui gerar a imagem. Tente de novo.'); }).then(function () { b.disabled = false; b.textContent = txt; });
+    });
+    $('#cartao-enviar').addEventListener('click', function () { navigator.share({ files: [ARQ], title: 'Meu resultado no Futuros Creators', text: 'Olha meu resultado no beta do Futuros Creators! ' + location.origin }).catch(function () {}); });
+    $('#cartao-baixar').addEventListener('click', function () { var a = document.createElement('a'); a.href = cimg.dataset.u; a.download = 'meu-resultado-futuros-creators.png'; document.body.appendChild(a); a.click(); a.remove(); });
+    $('#cartao-fechar').addEventListener('click', function () { tela.hidden = true; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tela.hidden = true; });
     $('#de-novo').addEventListener('click', function () { vista('inicio'); });
     $('#tentar').addEventListener('click', function () { vista('inicio'); });
 })();
 </script>
+<div id="cartao-tela" hidden role="dialog" aria-modal="true" aria-label="Cartão do seu resultado">
+    <div class="cartao-caixa">
+        <img id="cartao-img" alt="Cartão com o seu resultado do beta">
+        <div class="botoes-res">
+            <button type="button" class="botao rosa" id="cartao-enviar" hidden>Compartilhar</button>
+            <button type="button" class="botao claro" id="cartao-baixar">Baixar imagem</button>
+            <button type="button" class="botao claro" id="cartao-fechar">Fechar</button>
+        </div>
+    </div>
+</div>
 </body>
 </html>
