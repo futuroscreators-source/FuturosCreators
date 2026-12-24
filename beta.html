@@ -269,7 +269,7 @@ a { color: inherit; }
         <img id="cartao-img" alt="Cartão com o seu resultado do beta">
         <div class="botoes-res" id="cartao-formatos" role="group" aria-label="Tamanho da imagem"><button type="button" class="botao claro pequeno" data-f="story" aria-pressed="true">Story</button><button type="button" class="botao claro pequeno" data-f="retrato" aria-pressed="false">Retrato</button><button type="button" class="botao claro pequeno" data-f="quadrado" aria-pressed="false">Quadrado</button><button type="button" class="botao claro pequeno" data-f="paisagem" aria-pressed="false">Paisagem</button></div>
         <style>#cartao-formatos [aria-pressed="true"]{background:#0F7A43;color:#fff}</style>
-        <p>No story, ponha sua música pela figurinha “Música”.</p>
+        <p>No story, ponha sua música pela figurinha “Música”. O link do beta é copiado para a figurinha “Link”.</p>
         <div class="botoes-res">
             <button type="button" class="botao rosa" id="cartao-enviar">Compartilhar no Instagram</button>
             <button type="button" class="botao claro" id="cartao-baixar">Baixar imagem</button>
@@ -795,23 +795,32 @@ a { color: inherit; }
     function gerarCartao(r) {
         var F = "'Lilita One','Trebuchet MS',sans-serif", N = "'Nunito','Trebuchet MS',sans-serif";
         var fontes = (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load('40px "Lilita One"'), document.fonts.load('800 30px "Nunito"')]).catch(function () {}) : Promise.resolve();
-        var menina = new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = 'creatorgirl.webp'; });
-        /* w, h, cartão x, y, escala, título x, y, letra, menina x, y, altura, site x, y */
-        var L = { story: [1080,1920, 60,380,1, 540,170,92, 710,1360,540, 380,1660], retrato: [1080,1350, 127,240,.86, 540,110,76, 840,960,370, 440,1255],
-            quadrado: [1080,1080, 40,240,.72, 540,100,76, 730,330,690, 385,1045], paisagem: [1920,1080, 80,72,.9, 1430,140,78, 1240,280,730, 1430,1055] }[FORMATO];
-        return Promise.all([fontes, fotoCarregar(r.canal && r.canal.foto), menina]).then(function (res) {
-            var im = res[1], girl = res[2], cv = document.createElement('canvas'), W = L[0], H = L[1], i; cv.width = W; cv.height = H;
+        var logo = new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = 'logo-creators.png'; });
+        return Promise.all([fontes, fotoCarregar(r.canal && r.canal.foto), logo]).then(function (res) {
+            var im = res[1], lg = res[2], cv = document.createElement('canvas'), F4 = FORMATO === 'paisagem', W = F4 ? 1920 : 1080, H = { story: 1920, retrato: 1350, quadrado: 1080, paisagem: 1080 }[FORMATO], i; cv.width = W; cv.height = H;
             var c = cv.getContext('2d'), nome = (r.canal && r.canal.titulo) || 'Seu canal';
             c.fillStyle = '#C8202F'; c.fillRect(0, 0, W, H);
             c.fillStyle = '#D92B3D'; for (i = 0; i < 30; i++) { c.beginPath(); c.moveTo(W / 2, H / 2); c.arc(W / 2, H / 2, 2000, i * Math.PI / 15, i * Math.PI / 15 + Math.PI / 30); c.fill(); }
             c.fillStyle = '#fff'; for (i = 0; i < 90; i++) { c.beginPath(); c.arc((i * 397) % W, (i * 631) % H, 3 + i % 4 * 2, 0, 7); c.fill(); }
-            c.textAlign = 'center'; c.font = '400 ' + L[7] + 'px ' + F; c.lineJoin = 'round'; c.lineWidth = 14; c.strokeStyle = '#17101F';
-            ['Minha média no Natal', 'do Futuros Creators'].forEach(function (t, n) { var y = L[6] + n * L[7] * 1.1; c.strokeText(t, L[5], y); c.fillStyle = n ? '#FFC93C' : '#fff'; c.fillText(t, L[5], y); });
-            c.save(); c.translate(L[2] - 60 * L[4], L[3] - 180 * L[4]); c.scale(L[4], L[4]);
+            /* medidas: o cartão tem 960 de largura; a altura depende do que ele mostra */
+            var HC = r.plataforma === 'tiktok' ? 620 : 980, LH = { story: 300, retrato: 180, quadrado: 150, paisagem: 380 }[FORMATO];
+            var total = LH + 330 + HC, e = F4 ? 1000 / 980 : Math.min(1, (H - 60) / total), topo = (H - total * e) / 2;
+            function desenhaLogo(cx, y, h) { if (lg) { var w = h * lg.naturalWidth / lg.naturalHeight; c.drawImage(lg, cx - w / 2, y, w, h); } }
+            function titulo(cx, y, px) {
+                c.textAlign = 'center'; c.font = '400 ' + px + 'px ' + F; c.lineJoin = 'round'; c.lineWidth = 14; c.strokeStyle = '#17101F';
+                ['Minha média no Natal', 'do Futuros Creators'].forEach(function (t, n) { c.strokeText(t, cx, y + n * px * 1.12); c.fillStyle = n ? '#FFC93C' : '#fff'; c.fillText(t, cx, y + n * px * 1.12); });
+            }
+            function endereco(cx, y, px) { c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '400 ' + px + 'px ' + F; c.fillText('https://futuroscreators.site/beta', cx, y); }
+            c.save();
+            if (F4) { desenhaLogo(1455, 130, LH); titulo(1455, 640, 80); endereco(1455, 900, 42); c.translate(70, 40); c.scale(e, e); }
+            else {
+                c.translate(W / 2, topo); c.scale(e, e);
+                desenhaLogo(0, 0, LH); titulo(0, LH + 100, 88); endereco(0, LH + 310 + HC, 44);
+                c.translate(-480, LH + 250);
+            }
+            c.translate(-60, -180);
             c.lineWidth = 8; c.strokeStyle = '#17101F';
-            c.fillStyle = '#FFC93C'; rr(c, 60, 50, 960, 90, 45); c.fill(); c.stroke();
-            c.fillStyle = '#17101F'; c.textAlign = 'center'; c.font = '400 46px ' + F; c.fillText('FUTUROS CREATORS · BETA', W / 2, 112);
-            c.fillStyle = '#FFF6DD'; rr(c, 60, 180, 960, 1040, 44); c.fill(); c.stroke();
+            c.fillStyle = '#FFF6DD'; rr(c, 60, 180, 960, HC, 44); c.fill(); c.stroke();
             c.save(); c.beginPath(); c.arc(180, 330, 90, 0, 7); c.clip();
             if (im) { var l = Math.min(im.naturalWidth, im.naturalHeight); c.drawImage(im, (im.naturalWidth - l) / 2, (im.naturalHeight - l) / 2, l, l, 90, 240, 180, 180); }
             else { c.fillStyle = '#FF4FA3'; c.fillRect(90, 240, 180, 180); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '400 100px ' + F; c.fillText(nome.charAt(0).toUpperCase(), 180, 365); }
@@ -830,8 +839,6 @@ a { color: inherit; }
             if (r.plataforma === 'tiktok') bloco(440, 'Vídeos no mês', r.videos, false);
             else { bloco(440, 'Shorts no mês', r.shorts, true); bloco(800, 'Vídeos longos no mês', r.longos, true); }
             c.restore();
-            if (girl) c.drawImage(girl, L[8], L[9], L[10] * girl.naturalWidth / girl.naturalHeight, L[10]);
-            c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '400 40px ' + F; c.fillText(location.host || 'futuroscreators.site', L[11], L[12]);
             return new Promise(function (ok, no) { cv.toBlob(function (b) { b ? ok(b) : no(new Error('Não consegui gerar a imagem.')); }, 'image/png'); });
         });
     }
@@ -847,6 +854,7 @@ a { color: inherit; }
         }).catch(function (e) { alert(e.message || 'Não consegui gerar a imagem. Tente de novo.'); }).then(function () { b.disabled = false; b.textContent = txt; });
     });
     $('#cartao-enviar').addEventListener('click', function () {
+        if (navigator.clipboard) navigator.clipboard.writeText('https://futuroscreators.site/beta').catch(function () {});
         if (navigator.canShare && navigator.canShare({ files: [ARQ] })) { navigator.share({ files: [ARQ] }).catch(function () {}); return; }
         $('#cartao-baixar').click(); setTimeout(function () { location.href = 'https://www.instagram.com/'; }, 1500);
     });
